@@ -1,9 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useState, useTransition, useSyncExternalStore, type ReactNode } from "react";
 import { saveBooking } from "@/app/actions";
-import { CONFIG, DAYS, HIGHLIGHTS, PLACES, bookingTotal, isPhone, money, todayInSaudi, upcomingWeekends, whatsappLink, type PlaceKind } from "@/lib/tour";
+import { CONFIG, DAYS, HIGHLIGHTS, PLACES, bookingTotal, isPhone, money, plural, todayInSaudi, upcomingWeekends, weekendLabel, whatsappLink, type PlaceKind } from "@/lib/tour";
+import { BackArrow, Icon } from "./ui";
 
 // Three.js needs the browser, and loading it separately keeps the first paint quick.
 const DesertScene = dynamic(() => import("./DesertScene"), { ssr: false });
@@ -19,25 +21,12 @@ const PLACE_ICONS: Record<PlaceKind, ReactNode> = {
   desert: <><circle cx="17" cy="6" r="3" /><path d="M2 19c4-7 7-9 10-5 2-3 5-2 10 5z" /></>,
 };
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
-function Icon({ size, width = 2, color = "currentColor", children }: {
-  size: number; width?: number; color?: string; children: ReactNode;
-}) {
-  return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none"
-      stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round">
-      {children}
-    </svg>
-  );
-}
-
 function BackHeader({ title, onBack, children }: { title: string; onBack: () => void; children?: ReactNode }) {
   return (
     <div className="header">
       <div className="header-row">
         <button className="icon-btn" onClick={onBack} aria-label="Back to home">
-          <Icon size={20} color="#0E4A4F"><path d="M15 18l-6-6 6-6" /></Icon>
+          <BackArrow />
         </button>
         <h1 className="display">{title}</h1>
       </div>
@@ -79,7 +68,7 @@ export default function TourApp() {
   const today = useSyncExternalStore(noSubscribe, todayInSaudi, () => "");
   const weekends = today ? upcomingWeekends(today, CONFIG.weekendsShown) : [];
   const weekend = weekends.find((w) => w.id === weekendId) ?? weekends[0];
-  const weekendLabel = weekend ? `${weekend.days} ${weekend.year}` : "";
+  const weekendText = weekend ? weekendLabel(weekend.id) : "";
 
   const { adultPrice, teenPrice } = CONFIG;
   const total = bookingTotal(adults, teens);
@@ -89,7 +78,10 @@ export default function TourApp() {
     if (!isPhone(phone)) return setPhoneError(true);
     setFailed(false);
     startSaving(async () => {
-      const { ok } = await saveBooking({ weekend: weekend.id, adults, teens, phone }).catch(() => ({ ok: false }));
+      const { ok } = await import("@/lib/auth")
+        .then(({ accessToken }) => accessToken())
+        .then((token) => saveBooking({ weekend: weekend.id, adults, teens, phone, token }))
+        .catch(() => ({ ok: false }));
       if (ok) setDone(true);
       else setFailed(true);
     });
@@ -119,11 +111,16 @@ export default function TourApp() {
           </svg>
           <div className="hero-top">
             <div className="brand">{CONFIG.company}</div>
-            <button className="icon-btn" onClick={() => setSaved(!saved)} aria-label="Save tour" aria-pressed={saved}>
-              <Icon size={20} color="#B4512A">
-                <path fill={saved ? "#B4512A" : "none"} d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
-              </Icon>
-            </button>
+            <div className="hero-actions">
+              <Link className="icon-btn" href="/account" aria-label="Your account">
+                <Icon size={20} color="#B4512A"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></Icon>
+              </Link>
+              <button className="icon-btn" onClick={() => setSaved(!saved)} aria-label="Save tour" aria-pressed={saved}>
+                <Icon size={20} color="#B4512A">
+                  <path fill={saved ? "#B4512A" : "none"} d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+                </Icon>
+              </button>
+            </div>
           </div>
           <div className="hero-title">
             <div className="eyebrow">Saudi Arabia · Fri – Sat</div>
@@ -197,7 +194,7 @@ export default function TourApp() {
           <div className="done">
             <div className="check"><Icon size={40} width={2.4} color="#FBF3E6"><path d="M5 12l5 5 9-10" /></Icon></div>
             <h2 className="display">Booking received!</h2>
-            <p>{summary} · {weekendLabel}. We’ll contact you on {phone.trim()}.</p>
+            <p>{summary} · {weekendText}. We’ll contact you on {phone.trim()}.</p>
             <button className="cta" onClick={() => setScreen("plan")}>See your plan</button>
             <button className="link-btn" onClick={() => setDone(false)}>Make another booking</button>
           </div>
@@ -234,7 +231,7 @@ export default function TourApp() {
             </div>
             {CONFIG.whatsapp && canBook ? (
               <a className="whatsapp" target="_blank" rel="noopener noreferrer"
-                href={whatsappLink(CONFIG.whatsapp, { weekend: weekendLabel, guests: summary, total })}>Book on WhatsApp</a>
+                href={whatsappLink(CONFIG.whatsapp, { weekend: weekendText, guests: summary, total })}>Book on WhatsApp</a>
             ) : (
               <button className="whatsapp" disabled>Book on WhatsApp{!CONFIG.whatsapp && " [NUMBER]"}</button>
             )}

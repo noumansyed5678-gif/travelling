@@ -99,7 +99,7 @@ button { font: inherit; cursor: pointer; }
 .step.plus { border: none; background: var(--teal); color: var(--card); }
 .count { min-width: 20px; text-align: center; font-weight: 600; font-size: 18px; }
 .warn { font-size: 13px; color: var(--rust); font-weight: 500; }
-input[type=tel] { width: 100%; height: 48px; margin-top: 6px; border-radius: 12px; border: 1px solid #CDB894; background: var(--card); padding: 0 14px; font: 16px var(--font-body), sans-serif; color: var(--ink); }
+input { width: 100%; height: 48px; margin-top: 6px; border-radius: 12px; border: 1px solid #CDB894; background: var(--card); padding: 0 14px; font: 16px var(--font-body), sans-serif; color: var(--ink); }
 .total { margin-top: auto; background: var(--teal); color: var(--card); border-radius: 20px; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .total .display { font-weight: 800; font-size: 20px; }
 .total .cta { min-height: 48px; padding: 0 22px; }
@@ -129,6 +129,16 @@ nav button[aria-current="page"] { color: var(--clay); }
 .item, .note { flex-shrink: 0; }
 .place-icon { width: 48px; height: 48px; border-radius: 14px; background: var(--teal); color: var(--card); display: flex; align-items: center; justify-content: center; }
 .tag.country { background: #E9DAC2; color: var(--teal); font-size: 11px; }
+.hero-actions { display: flex; gap: 8px; }
+.hint { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 16px; }
+.empty { margin: 0; padding: 24px 20px; text-align: center; font-size: 15px; line-height: 1.5; color: var(--body); }
+.empty a, .booking a { color: var(--teal); font-weight: 600; }
+.booking { flex-shrink: 0; padding: 14px; }
+.booking .tag { color: #fff; display: inline-block; margin-top: 10px; font-size: 12px; padding: 4px 9px; }
+.booking select { width: 100%; min-height: 44px; margin-top: 10px; padding: 0 10px; border-radius: 12px; border: 1px solid #CDB894; background: var(--sand); color: var(--ink); font: 600 14px var(--font-body), sans-serif; }
+.tag.status-confirmed { background: var(--teal); }
+.tag.status-cancelled { background: var(--muted); }
 .day-items { display: flex; flex-direction: column; gap: 10px; }
 .summary { font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .scene { transition: none; } }

@@ -75,7 +75,17 @@ export const bookingTotal = (adults: number, teens: number) =>
     ? null
     : adults * CONFIG.adultPrice + teens * CONFIG.teenPrice;
 
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
 const DAY = 86_400_000;
+
+const daysLabel = (friday: Date) => {
+  const month = friday.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
+  return `${friday.getUTCDate()}–${friday.getUTCDate() + 1} ${month}`;
+};
+
+/** Turns a weekend's Friday, as YYYY-MM-DD, into "1–2 Jan 2027". */
+export const weekendLabel = (id: string) => `${daysLabel(new Date(id))} ${id.slice(0, 4)}`;
 
 /** Today's date in Saudi Arabia, as YYYY-MM-DD. */
 export const todayInSaudi = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" });
@@ -97,9 +107,7 @@ export function upcomingWeekends(today: string, count: number): Weekend[] {
     for (const friday of [firstFriday, lastFriday]) {
       const id = friday.toISOString().slice(0, 10);
       if (id <= today || weekends.length === count) continue;
-      const d = friday.getUTCDate();
-      const name = friday.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
-      weekends.push({ id, days: `${d}–${d + 1} ${name}`, year: friday.getUTCFullYear() });
+      weekends.push({ id, days: daysLabel(friday), year: friday.getUTCFullYear() });
     }
   }
   return weekends;
