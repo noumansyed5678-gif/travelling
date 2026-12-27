@@ -1,11 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, type ReactNode } from "react";
-import { CONFIG, DAYS, HIGHLIGHTS, money } from "@/lib/tour";
+import { useState, useTransition, useSyncExternalStore, type ReactNode } from "react";
+import { saveBooking } from "@/app/actions";
+import { CONFIG, DAYS, HIGHLIGHTS, bookingTotal, isPhone, money, todayInSaudi, upcomingWeekends, whatsappLink } from "@/lib/tour";
 
 // Three.js needs the browser, and loading it separately keeps the first paint quick.
 const DesertScene = dynamic(() => import("./DesertScene"), { ssr: false });
+
+const noSubscribe = () => () => {};
 
 type Screen = "home" | "plan" | "book";
 
@@ -56,15 +59,34 @@ export default function TourApp() {
   const [screen, setScreen] = useState<Screen>("home");
   const [saved, setSaved] = useState(false);
   const [day, setDay] = useState(0);
-  const [date, setDate] = useState(0);
+  const [weekendId, setWeekendId] = useState("");
   const [adults, setAdults] = useState(2);
   const [teens, setTeens] = useState(1);
   const [phone, setPhone] = useState("");
+  const [phoneError, setPhoneError] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [saving, startSaving] = useTransition();
   const [done, setDone] = useState(false);
 
+  // The page is built ahead of time, so the real date is only read in the browser.
+  const today = useSyncExternalStore(noSubscribe, todayInSaudi, () => "");
+  const weekends = today ? upcomingWeekends(today, CONFIG.weekendsShown) : [];
+  const weekend = weekends.find((w) => w.id === weekendId) ?? weekends[0];
+  const weekendLabel = weekend ? `${weekend.days} ${weekend.year}` : "";
+
   const { adultPrice, teenPrice } = CONFIG;
-  const total = adultPrice != null && teenPrice != null ? adults * adultPrice + teens * teenPrice : null;
+  const total = bookingTotal(adults, teens);
   const summary = `${plural(adults, "adult")}, ${plural(teens, "teen")}`;
+  const canBook = adults > 0 && !!weekend;
+  const confirm = () => {
+    if (!isPhone(phone)) return setPhoneError(true);
+    setFailed(false);
+    startSaving(async () => {
+      const { ok } = await saveBooking({ weekend: weekend.id, adults, teens, phone }).catch(() => ({ ok: false }));
+      if (ok) setDone(true);
+      else setFailed(true);
+    });
+  };
   const cls = (s: Screen) => `screen${screen === s ? " active" : ""}`;
 
   const nav: { id: Screen; label: string; icon: ReactNode }[] = [
@@ -148,18 +170,18 @@ export default function TourApp() {
         {done ? (
           <div className="done">
             <div className="check"><Icon size={40} width={2.4} color="#FBF3E6"><path d="M5 12l5 5 9-10" /></Icon></div>
-            <h2 className="display">You’re going to AlUla!</h2>
-            <p>{summary} · {CONFIG.dates[date]}. We’ll send the details by SMS.</p>
+            <h2 className="display">Booking received!</h2>
+            <p>{summary} · {weekendLabel}. We’ll contact you on {phone.trim()}.</p>
             <button className="cta" onClick={() => setScreen("plan")}>See your plan</button>
-            <button className="link-btn" onClick={() => setDone(false)}>Edit booking</button>
+            <button className="link-btn" onClick={() => setDone(false)}>Make another booking</button>
           </div>
         ) : (
           <div className="form">
             <div>
               <div className="label">Choose a weekend</div>
               <div className="grid3">
-                {CONFIG.dates.map((d, i) => (
-                  <button className="date" key={d} aria-pressed={i === date} onClick={() => setDate(i)}>{d}</button>
+                {weekends.map((w) => (
+                  <button className="date" key={w.id} aria-pressed={w === weekend} onClick={() => setWeekendId(w.id)}>{w.days}<small>{w.year}</small></button>
                 ))}
               </div>
             </div>
@@ -170,12 +192,26 @@ export default function TourApp() {
             {teens > 0 && adults === 0 && <div className="warn">Teens need at least one adult on the booking.</div>}
             <div>
               <label className="label" htmlFor="phone">Mobile number</label>
-              <input id="phone" type="tel" placeholder="+966 5X XXX XXXX" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <input id="phone" type="tel" placeholder="+966 5X XXX XXXX" autoComplete="tel" value={phone}
+                aria-invalid={phoneError} aria-describedby={phoneError ? "phone-error" : undefined}
+                onChange={(e) => { setPhone(e.target.value); setPhoneError(false); }} />
+              {phoneError && <div className="warn" id="phone-error" role="alert">Enter a valid mobile number with its country code.</div>}
             </div>
+            {failed && (
+              <div className="warn" role="alert">
+                Your booking wasn’t saved. Please try again{CONFIG.whatsapp && " or book on WhatsApp"}.
+              </div>
+            )}
             <div className="total">
               <div><div className="summary">{summary}</div><div className="display">Total {money(total)}</div></div>
-              <button className="cta" disabled={adults === 0} onClick={() => setDone(true)}>Confirm</button>
+              <button className="cta" disabled={!canBook || saving} onClick={confirm}>{saving ? "Saving…" : "Confirm"}</button>
             </div>
+            {CONFIG.whatsapp && canBook ? (
+              <a className="whatsapp" target="_blank" rel="noopener noreferrer"
+                href={whatsappLink(CONFIG.whatsapp, { weekend: weekendLabel, guests: summary, total })}>Book on WhatsApp</a>
+            ) : (
+              <button className="whatsapp" disabled>Book on WhatsApp{!CONFIG.whatsapp && " [NUMBER]"}</button>
+            )}
           </div>
         )}
       </section>

@@ -3,13 +3,15 @@ export const CONFIG: {
   company: string;
   adultPrice: number | null;
   teenPrice: number | null;
-  dates: string[];
+  weekendsShown: number;
+  whatsapp: string | null;
   maxPerType: number;
 } = {
   company: "ExploreX",
-  adultPrice: null, // e.g. 1500 (SAR). Leave null to show [PRICE]
-  teenPrice: null, // e.g. 1100 (SAR)
-  dates: ["[DATE 1]", "[DATE 2]", "[DATE 3]"],
+  adultPrice: null, // in KWD. Leave null to show [PRICE]
+  teenPrice: null, // in KWD
+  weekendsShown: 6, // two per month, so 6 covers three months
+  whatsapp: null, // full number with country code, digits only
   maxPerType: 10,
 };
 
@@ -49,4 +51,57 @@ export const DAYS: Day[] = [
 ];
 
 export const money = (n: number | null) =>
-  n == null ? "[PRICE] SAR" : `${n.toLocaleString("en-US")} SAR`;
+  n == null
+    ? "[PRICE] KWD"
+    : `${n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 3 })} KWD`;
+
+/** Total in KWD, or null until both prices are set. */
+export const bookingTotal = (adults: number, teens: number) =>
+  CONFIG.adultPrice == null || CONFIG.teenPrice == null
+    ? null
+    : adults * CONFIG.adultPrice + teens * CONFIG.teenPrice;
+
+const DAY = 86_400_000;
+
+/** Today's date in Saudi Arabia, as YYYY-MM-DD. */
+export const todayInSaudi = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" });
+
+export type Weekend = { id: string; days: string; year: number };
+
+/**
+ * The first and last Friday–Saturday of each month that start after `today`.
+ * Both days must fall inside the month.
+ */
+export function upcomingWeekends(today: string, count: number): Weekend[] {
+  const [year, month] = today.split("-").map(Number);
+  const weekends: Weekend[] = [];
+  for (let m = month - 1; weekends.length < count; m++) {
+    const first = new Date(Date.UTC(year, m, 1));
+    const last = new Date(Date.UTC(year, m + 1, 0));
+    const firstFriday = new Date(first.getTime() + ((5 - first.getUTCDay() + 7) % 7) * DAY);
+    const lastFriday = new Date(last.getTime() - (((last.getUTCDay() - 6 + 7) % 7) + 1) * DAY);
+    for (const friday of [firstFriday, lastFriday]) {
+      const id = friday.toISOString().slice(0, 10);
+      if (id <= today || weekends.length === count) continue;
+      const d = friday.getUTCDate();
+      const name = friday.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
+      weekends.push({ id, days: `${d}–${d + 1} ${name}`, year: friday.getUTCFullYear() });
+    }
+  }
+  return weekends;
+}
+
+/** A WhatsApp link that opens a chat with the booking already written out. */
+export function whatsappLink(number: string, booking: { weekend: string; guests: string; total: number | null }) {
+  const lines = [
+    `Hello ${CONFIG.company}, I would like to book the AlUla Weekend Escape.`,
+    `Weekend: ${booking.weekend}`,
+    `Guests: ${booking.guests}`,
+  ];
+  if (booking.total != null) lines.push(`Total: ${money(booking.total)}`);
+  return `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
+/** Accepts spaces, dashes and a leading +, with 8 to 15 digits. */
+export const isPhone = (s: string) =>
+  /^\+?[\d\s()-]+$/.test(s.trim()) && /^\d{8,15}$/.test(s.replace(/\D/g, ""));

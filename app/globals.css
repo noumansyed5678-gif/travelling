@@ -121,6 +121,11 @@ nav button[aria-current="page"] { color: var(--clay); }
 .scene { position: absolute; inset: 0; opacity: 0; transition: opacity .6s; }
 .scene.ready { opacity: 1; }
 .scene canvas { display: block; width: 100%; height: 100%; }
+.date { line-height: 1.25; }
+.date small { display: block; font-size: 11px; font-weight: 500; }
+.grid3 { min-height: 104px; }
+.whatsapp { display: flex; flex-shrink: 0; align-items: center; justify-content: center; min-height: 48px; border: 2px solid var(--teal); border-radius: 999px; background: transparent; color: var(--teal); font-weight: 600; font-size: 16px; text-decoration: none; }
+.whatsapp:disabled { opacity: .55; cursor: not-allowed; }
 .day-items { display: flex; flex-direction: column; gap: 10px; }
 .summary { font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .scene { transition: none; } }
