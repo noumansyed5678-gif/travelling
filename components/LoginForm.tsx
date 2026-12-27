@@ -8,7 +8,7 @@ import { AccountShell } from "./ui";
 type Mode = "login" | "signup" | "forgot";
 
 const COPY: Record<Mode, { title: string; subtitle: string; button: string }> = {
-  login: { title: "Log in", subtitle: "See your AlUla bookings in one place.", button: "Log in" },
+  login: { title: "Log in", subtitle: "See your bookings in one place.", button: "Log in" },
   signup: { title: "Create account", subtitle: "Keep track of your trips. You can also book without an account.", button: "Create account" },
   forgot: { title: "Reset password", subtitle: "We’ll email you a link to choose a new one.", button: "Send link" },
 };

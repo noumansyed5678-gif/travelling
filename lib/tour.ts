@@ -7,7 +7,7 @@ export const CONFIG: {
   whatsapp: string | null;
   maxPerType: number;
 } = {
-  company: "ExploreX",
+  company: "EXPLORE X",
   adultPrice: 95, // SAMPLE, in KWD. Replace with your real price
   teenPrice: 70, // SAMPLE, in KWD. Replace with your real price
   weekendsShown: 6, // two per month, so 6 covers three months
@@ -24,7 +24,7 @@ export const HIGHLIGHTS = [
 
 export type PlaceKind = "history" | "fun" | "sea" | "desert";
 
-/** Family ideas in neighbouring countries. These are not part of the AlUla tour. */
+/** Family ideas in neighbouring countries. These are not part of the weekend tour. */
 export const PLACES: { name: string; country: string; kind: PlaceKind; text: string }[] = [
   { name: "The Scientific Center", country: "Kuwait", kind: "sea", text: "A large aquarium and hands-on science exhibits on the Salmiya seafront." },
   { name: "Bahrain Fort", country: "Bahrain", kind: "history", text: "A UNESCO-listed fort by the sea with room to run around and a museum beside it." },
@@ -116,7 +116,7 @@ export function upcomingWeekends(today: string, count: number): Weekend[] {
 /** A WhatsApp link that opens a chat with the booking already written out. */
 export function whatsappLink(number: string, booking: { weekend: string; guests: string; total: number | null }) {
   const lines = [
-    `Hello ${CONFIG.company}, I would like to book the AlUla Weekend Escape.`,
+    `Hello ${CONFIG.company}, I would like to book the Weekend Escape.`,
     `Weekend: ${booking.weekend}`,
     `Guests: ${booking.guests}`,
   ];

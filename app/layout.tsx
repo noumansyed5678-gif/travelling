@@ -6,8 +6,8 @@ const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["lat
 const body = Inter({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "AlUla Weekend Escape | ExploreX",
-  description: "A two-day weekend tour of AlUla, Saudi Arabia, for adults and teens.",
+  title: "EXPLORE X Weekend Escape",
+  description: "A two-day weekend tour in Saudi Arabia for adults and teens.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

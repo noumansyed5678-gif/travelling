@@ -51,7 +51,7 @@ function Counter({ name, detail, value, onChange }: {
   );
 }
 
-export default function TourApp() {
+export default function TourApp({ payOnline }: { payOnline: boolean }) {
   const [screen, setScreen] = useState<Screen>("home");
   const [saved, setSaved] = useState(false);
   const [day, setDay] = useState(0);
@@ -78,11 +78,12 @@ export default function TourApp() {
     if (!isPhone(phone)) return setPhoneError(true);
     setFailed(false);
     startSaving(async () => {
-      const { ok } = await import("@/lib/auth")
+      const { ok, payUrl } = await import("@/lib/auth")
         .then(({ accessToken }) => accessToken())
         .then((token) => saveBooking({ weekend: weekend.id, adults, teens, phone, token }))
-        .catch(() => ({ ok: false }));
-      if (ok) setDone(true);
+        .catch(() => ({ ok: false, payUrl: undefined }));
+      if (payUrl) window.location.assign(payUrl);
+      else if (ok) setDone(true);
       else setFailed(true);
     });
   };
@@ -110,7 +111,6 @@ export default function TourApp() {
             <path d="M-4 372 C 120 360, 260 380, 394 366 L394 404 L-4 404 Z" fill="#F4E9D8" />
           </svg>
           <div className="hero-top">
-            <div className="brand">{CONFIG.company}</div>
             <div className="hero-actions">
               <Link className="icon-btn" href="/account" aria-label="Your account">
                 <Icon size={20} color="#B4512A"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></Icon>
@@ -124,7 +124,7 @@ export default function TourApp() {
           </div>
           <div className="hero-title">
             <div className="eyebrow">Saudi Arabia · Fri – Sat</div>
-            <h1 className="display">AlUla<br />Weekend<br />Escape</h1>
+            <h1 className="display">EXPLORE X<br />Weekend<br />Escape</h1>
           </div>
         </div>
         <div className="content">
@@ -184,7 +184,7 @@ export default function TourApp() {
               </div>
             </div>
           ))}
-          <div className="note">These places are not part of the AlUla tour. Check visas, travel advice and opening times before you go.</div>
+          <div className="note">These places are not part of our weekend tour. Check visas, travel advice and opening times before you go.</div>
         </div>
       </section>
 
@@ -227,7 +227,7 @@ export default function TourApp() {
             )}
             <div className="total">
               <div><div className="summary">{summary}</div><div className="display">Total {money(total)}</div></div>
-              <button className="cta" disabled={!canBook || saving} onClick={confirm}>{saving ? "Saving…" : "Confirm"}</button>
+              <button className="cta" disabled={!canBook || saving} onClick={confirm}>{saving ? "Saving…" : payOnline ? "Pay now" : "Confirm"}</button>
             </div>
             {CONFIG.whatsapp && canBook ? (
               <a className="whatsapp" target="_blank" rel="noopener noreferrer"

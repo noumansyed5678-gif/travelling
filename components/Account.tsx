@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase, watchSession } from "@/lib/auth";
 import { money, plural, weekendLabel } from "@/lib/tour";
+import PayButton from "./PayButton";
 import { AccountShell } from "./ui";
 
 const STATUS = { new: "Waiting for reply", confirmed: "Confirmed", cancelled: "Cancelled" };
@@ -12,7 +13,7 @@ type Status = keyof typeof STATUS;
 
 type Booking = {
   id: string; weekend: string; adults: number; teens: number;
-  phone: string; total_kwd: number | null; status: Status;
+  phone: string; total_kwd: number | null; paid_kwd: number | null; status: Status;
 };
 type Data = { userId: string; owner: boolean; bookings: Booking[] };
 
@@ -21,13 +22,13 @@ async function load(userId: string): Promise<Data> {
   const db = supabase();
   const [owner, bookings] = await Promise.all([
     db.rpc("is_owner"),
-    db.from("bookings").select("id, weekend, adults, teens, phone, total_kwd, status").order("created_at", { ascending: false }),
+    db.from("bookings").select("id, weekend, adults, teens, phone, total_kwd, paid_kwd, status").order("created_at", { ascending: false }),
   ]);
   if (owner.error || bookings.error) throw owner.error ?? bookings.error;
   return { userId, owner: owner.data === true, bookings: bookings.data as Booking[] };
 }
 
-export default function Account() {
+export default function Account({ payOnline }: { payOnline: boolean }) {
   const router = useRouter();
   const [user, setUser] = useState<{ id: string; email?: string }>();
   const [loaded, setData] = useState<Data>();
@@ -71,7 +72,7 @@ export default function Account() {
         {error && <div className="warn" role="alert">{error}</div>}
         {!data && !error && <p className="empty">Loading…</p>}
         {data?.bookings.length === 0 && (
-          <p className="empty">No bookings yet. <Link href="/">Plan your AlUla weekend</Link>.</p>
+          <p className="empty">No bookings yet. <Link href="/">Plan your weekend</Link>.</p>
         )}
         {data?.bookings.map((b) => (
           <article className="hl booking" key={b.id}>
@@ -81,6 +82,9 @@ export default function Account() {
               {b.total_kwd != null && ` · ${money(b.total_kwd)}`}
             </div>
             <div className="item-text"><a href={`tel:${b.phone}`}>{b.phone}</a></div>
+            {(b.paid_kwd != null || payOnline) && (
+              <div className="item-text"><b>{b.paid_kwd != null ? `Paid ${money(b.paid_kwd)}` : "Not paid"}</b></div>
+            )}
             {data.owner ? (
               <select aria-label={`Status for ${b.phone}, ${weekendLabel(b.weekend)}`} value={b.status}
                 onChange={(e) => setStatus(b.id, e.target.value as Status)}>
@@ -88,6 +92,9 @@ export default function Account() {
               </select>
             ) : (
               <span className={`tag status-${b.status}`}>{STATUS[b.status]}</span>
+            )}
+            {payOnline && !data.owner && b.paid_kwd == null && b.total_kwd != null && b.status !== "cancelled" && (
+              <PayButton bookingId={b.id} label="Pay now" />
             )}
           </article>
         ))}
