@@ -8,10 +8,10 @@ export const CONFIG: {
   maxPerType: number;
 } = {
   company: "ExploreX",
-  adultPrice: null, // in KWD. Leave null to show [PRICE]
-  teenPrice: null, // in KWD
+  adultPrice: 95, // SAMPLE, in KWD. Replace with your real price
+  teenPrice: 70, // SAMPLE, in KWD. Replace with your real price
   weekendsShown: 6, // two per month, so 6 covers three months
-  whatsapp: null, // full number with country code, digits only
+  whatsapp: "96500000000", // DUMMY, cannot receive messages. Use your full number with country code, digits only
   maxPerType: 10,
 };
 
@@ -20,6 +20,20 @@ export const HIGHLIGHTS = [
   { title: "Elephant Rock", sub: "Golden-hour sunset" },
   { title: "Stargazing", sub: "Desert night with telescopes" },
   { title: "Canyon Adventure", sub: "Hike or via ferrata" },
+];
+
+export type PlaceKind = "history" | "fun" | "sea" | "desert";
+
+/** Family ideas in neighbouring countries. These are not part of the AlUla tour. */
+export const PLACES: { name: string; country: string; kind: PlaceKind; text: string }[] = [
+  { name: "The Scientific Center", country: "Kuwait", kind: "sea", text: "A large aquarium and hands-on science exhibits on the Salmiya seafront." },
+  { name: "Bahrain Fort", country: "Bahrain", kind: "history", text: "A UNESCO-listed fort by the sea with room to run around and a museum beside it." },
+  { name: "Museum of Islamic Art", country: "Qatar", kind: "history", text: "Treasures from across the Islamic world, next to a waterfront park in Doha." },
+  { name: "Yas Island", country: "UAE", kind: "fun", text: "Abu Dhabi’s theme park island, with Ferrari World, Yas Waterworld and SeaWorld." },
+  { name: "Dubai Aquarium", country: "UAE", kind: "sea", text: "Sharks and rays inside The Dubai Mall, a short walk from the Burj Khalifa." },
+  { name: "Mutrah, Muscat", country: "Oman", kind: "sea", text: "An old covered market and a harbour promenade for an easy evening walk." },
+  { name: "Petra", country: "Jordan", kind: "history", text: "The Nabataean capital, carved by the same people who built Hegra’s tombs." },
+  { name: "Wadi Rum", country: "Jordan", kind: "desert", text: "Red desert valleys with jeep rides, camp stays and star-filled nights." },
 ];
 
 type Item = { time: string; title: string; text: string; teen?: boolean };

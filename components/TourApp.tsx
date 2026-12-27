@@ -3,14 +3,21 @@
 import dynamic from "next/dynamic";
 import { useState, useTransition, useSyncExternalStore, type ReactNode } from "react";
 import { saveBooking } from "@/app/actions";
-import { CONFIG, DAYS, HIGHLIGHTS, bookingTotal, isPhone, money, todayInSaudi, upcomingWeekends, whatsappLink } from "@/lib/tour";
+import { CONFIG, DAYS, HIGHLIGHTS, PLACES, bookingTotal, isPhone, money, todayInSaudi, upcomingWeekends, whatsappLink, type PlaceKind } from "@/lib/tour";
 
 // Three.js needs the browser, and loading it separately keeps the first paint quick.
 const DesertScene = dynamic(() => import("./DesertScene"), { ssr: false });
 
 const noSubscribe = () => () => {};
 
-type Screen = "home" | "plan" | "book";
+type Screen = "home" | "plan" | "places" | "book";
+
+const PLACE_ICONS: Record<PlaceKind, ReactNode> = {
+  history: <path d="M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M3 10l9-6 9 6z" />,
+  fun: <><circle cx="12" cy="10" r="7" /><path d="M12 3v14M5 10h14M7 5l10 10M17 5L7 15M12 17l-4 4h8z" /></>,
+  sea: <path d="M3 12c4-6 11-6 14 0-3 6-10 6-14 0zM17 12l4-4v8zM8 11h.01" />,
+  desert: <><circle cx="17" cy="6" r="3" /><path d="M2 19c4-7 7-9 10-5 2-3 5-2 10 5z" /></>,
+};
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -92,6 +99,7 @@ export default function TourApp() {
   const nav: { id: Screen; label: string; icon: ReactNode }[] = [
     { id: "home", label: "Home", icon: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /> },
     { id: "plan", label: "Plan", icon: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></> },
+    { id: "places", label: "Places", icon: <><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></> },
     { id: "book", label: "Book", icon: <path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z" /> },
   ];
 
@@ -162,6 +170,24 @@ export default function TourApp() {
             ))}
           </div>
           <div className="note">Teens 13–17 travel with a parent or guardian. Bring closed shoes, a hat and a warm layer for the night.</div>
+        </div>
+      </section>
+
+      <section className={cls("places")} aria-label="Places">
+        <BackHeader title="Family places" onBack={() => setScreen("home")}>
+          <div className="subtitle">Ideas for your next trip, in countries near Saudi Arabia</div>
+        </BackHeader>
+        <div className="list">
+          {PLACES.map((p) => (
+            <div className="item" key={p.name}>
+              <div className="place-icon"><Icon size={24}>{PLACE_ICONS[p.kind]}</Icon></div>
+              <div>
+                <div className="item-title">{p.name}<span className="tag country">{p.country}</span></div>
+                <div className="item-text">{p.text}</div>
+              </div>
+            </div>
+          ))}
+          <div className="note">These places are not part of the AlUla tour. Check visas, travel advice and opening times before you go.</div>
         </div>
       </section>
 
