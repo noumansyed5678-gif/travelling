@@ -1,0 +1,192 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useState, type ReactNode } from "react";
+import { CONFIG, DAYS, HIGHLIGHTS, money } from "@/lib/tour";
+
+// Three.js needs the browser, and loading it separately keeps the first paint quick.
+const DesertScene = dynamic(() => import("./DesertScene"), { ssr: false });
+
+type Screen = "home" | "plan" | "book";
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function Icon({ size, width = 2, color = "currentColor", children }: {
+  size: number; width?: number; color?: string; children: ReactNode;
+}) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round">
+      {children}
+    </svg>
+  );
+}
+
+function BackHeader({ title, onBack, children }: { title: string; onBack: () => void; children?: ReactNode }) {
+  return (
+    <div className="header">
+      <div className="header-row">
+        <button className="icon-btn" onClick={onBack} aria-label="Back to home">
+          <Icon size={20} color="#0E4A4F"><path d="M15 18l-6-6 6-6" /></Icon>
+        </button>
+        <h1 className="display">{title}</h1>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Counter({ name, detail, value, onChange }: {
+  name: "Adult" | "Teen"; detail: string; value: number; onChange: (n: number) => void;
+}) {
+  const set = (n: number) => onChange(Math.max(0, Math.min(CONFIG.maxPerType, n)));
+  return (
+    <div className="counter">
+      <div><div className="label">{name}s</div><small>{detail}</small></div>
+      <div className="stepper">
+        <button className="step" onClick={() => set(value - 1)} aria-label={`Remove ${name.toLowerCase()}`}>−</button>
+        <div className="count" aria-live="polite">{value}</div>
+        <button className="step plus" onClick={() => set(value + 1)} aria-label={`Add ${name.toLowerCase()}`}>+</button>
+      </div>
+    </div>
+  );
+}
+
+export default function TourApp() {
+  const [screen, setScreen] = useState<Screen>("home");
+  const [saved, setSaved] = useState(false);
+  const [day, setDay] = useState(0);
+  const [date, setDate] = useState(0);
+  const [adults, setAdults] = useState(2);
+  const [teens, setTeens] = useState(1);
+  const [phone, setPhone] = useState("");
+  const [done, setDone] = useState(false);
+
+  const { adultPrice, teenPrice } = CONFIG;
+  const total = adultPrice != null && teenPrice != null ? adults * adultPrice + teens * teenPrice : null;
+  const summary = `${plural(adults, "adult")}, ${plural(teens, "teen")}`;
+  const cls = (s: Screen) => `screen${screen === s ? " active" : ""}`;
+
+  const nav: { id: Screen; label: string; icon: ReactNode }[] = [
+    { id: "home", label: "Home", icon: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /> },
+    { id: "plan", label: "Plan", icon: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></> },
+    { id: "book", label: "Book", icon: <path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z" /> },
+  ];
+
+  return (
+    <div className="phone">
+      <section className={cls("home")} aria-label="Home">
+        <div className="hero">
+          <svg aria-hidden="true" width="100%" height="400" viewBox="0 0 390 400" preserveAspectRatio="xMidYMid slice">
+            <circle cx="290" cy="150" r="56" fill="#F2B45A" />
+            <path d="M0 290 C 60 265, 110 270, 160 280 C 220 292, 280 262, 390 272 L390 400 L0 400 Z" fill="#C86B3C" />
+            <path d="M200 400 L200 270 C 200 235, 222 214, 248 210 C 276 205, 306 212, 322 232 C 340 254, 342 285, 342 310 L342 350 C 330 350, 324 330, 312 330 C 298 330, 292 365, 288 400 Z" fill="#8E3F22" />
+            <path d="M0 340 C 90 325, 180 345, 270 340 C 320 337, 360 330, 390 332 L390 400 L0 400 Z" fill="#A9532C" />
+          </svg>
+          <DesertScene />
+          <svg aria-hidden="true" width="100%" height="400" viewBox="0 0 390 400" preserveAspectRatio="none" overflow="visible">
+            <path d="M-4 372 C 120 360, 260 380, 394 366 L394 404 L-4 404 Z" fill="#F4E9D8" />
+          </svg>
+          <div className="hero-top">
+            <div className="brand">{CONFIG.company}</div>
+            <button className="icon-btn" onClick={() => setSaved(!saved)} aria-label="Save tour" aria-pressed={saved}>
+              <Icon size={20} color="#B4512A">
+                <path fill={saved ? "#B4512A" : "none"} d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+              </Icon>
+            </button>
+          </div>
+          <div className="hero-title">
+            <div className="eyebrow">Saudi Arabia · Fri – Sat</div>
+            <h1 className="display">AlUla<br />Weekend<br />Escape</h1>
+          </div>
+        </div>
+        <div className="content">
+          <div className="chips">
+            <span className="chip dark">Adults &amp; Teens 13–17</span>
+            <span className="chip">2 days · 1 night</span>
+          </div>
+          <div>
+            <div className="section-title display">Highlights</div>
+            <div className="grid2">
+              {HIGHLIGHTS.map((h) => <div className="hl" key={h.title}><b>{h.title}</b><span>{h.sub}</span></div>)}
+            </div>
+          </div>
+        </div>
+        <div className="bar">
+          <div><div className="price-label">From</div><div className="price display">{money(teenPrice ?? adultPrice)}</div></div>
+          <button className="cta" onClick={() => setScreen("book")}>Book now</button>
+        </div>
+      </section>
+
+      <section className={cls("plan")} aria-label="Plan">
+        <BackHeader title="Your plan" onBack={() => setScreen("home")}>
+          <div className="tabs" role="tablist" aria-label="Day">
+            {DAYS.map((d, i) => (
+              <button className="tab" role="tab" key={d.tab} aria-selected={i === day} onClick={() => setDay(i)}>{d.tab}</button>
+            ))}
+          </div>
+          <div className="subtitle">{DAYS[day].subtitle}</div>
+        </BackHeader>
+        <div className="list">
+          <div className="day-items">
+            {DAYS[day].items.map((i) => (
+              <div className="item" key={i.time}>
+                <div className="time">{i.time}</div>
+                <div>
+                  <div className="item-title">{i.title}{i.teen && <span className="tag">TEEN PICK</span>}</div>
+                  <div className="item-text">{i.text}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="note">Teens 13–17 travel with a parent or guardian. Bring closed shoes, a hat and a warm layer for the night.</div>
+        </div>
+      </section>
+
+      <section className={cls("book")} aria-label="Book">
+        <BackHeader title="Book your trip" onBack={() => setScreen("home")} />
+        {done ? (
+          <div className="done">
+            <div className="check"><Icon size={40} width={2.4} color="#FBF3E6"><path d="M5 12l5 5 9-10" /></Icon></div>
+            <h2 className="display">You’re going to AlUla!</h2>
+            <p>{summary} · {CONFIG.dates[date]}. We’ll send the details by SMS.</p>
+            <button className="cta" onClick={() => setScreen("plan")}>See your plan</button>
+            <button className="link-btn" onClick={() => setDone(false)}>Edit booking</button>
+          </div>
+        ) : (
+          <div className="form">
+            <div>
+              <div className="label">Choose a weekend</div>
+              <div className="grid3">
+                {CONFIG.dates.map((d, i) => (
+                  <button className="date" key={d} aria-pressed={i === date} onClick={() => setDate(i)}>{d}</button>
+                ))}
+              </div>
+            </div>
+            <div className="counter-card">
+              <Counter name="Adult" detail={`18+ · ${money(adultPrice)}`} value={adults} onChange={setAdults} />
+              <Counter name="Teen" detail={`13–17 · ${money(teenPrice)}`} value={teens} onChange={setTeens} />
+            </div>
+            {teens > 0 && adults === 0 && <div className="warn">Teens need at least one adult on the booking.</div>}
+            <div>
+              <label className="label" htmlFor="phone">Mobile number</label>
+              <input id="phone" type="tel" placeholder="+966 5X XXX XXXX" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            </div>
+            <div className="total">
+              <div><div className="summary">{summary}</div><div className="display">Total {money(total)}</div></div>
+              <button className="cta" disabled={adults === 0} onClick={() => setDone(true)}>Confirm</button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <nav aria-label="Main">
+        {nav.map((n) => (
+          <button key={n.id} onClick={() => setScreen(n.id)} aria-current={screen === n.id ? "page" : undefined}>
+            <Icon size={22}>{n.icon}</Icon>{n.label}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
