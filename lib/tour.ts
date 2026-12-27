@@ -6,7 +6,7 @@ export const CONFIG: {
   dates: string[];
   maxPerType: number;
 } = {
-  company: "[YOUR TOUR COMPANY]",
+  company: "ExploreX",
   adultPrice: null, // e.g. 1500 (SAR). Leave null to show [PRICE]
   teenPrice: null, // e.g. 1100 (SAR)
   dates: ["[DATE 1]", "[DATE 2]", "[DATE 3]"],

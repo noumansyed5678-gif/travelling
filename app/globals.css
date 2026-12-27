@@ -47,7 +47,7 @@ button { font: inherit; cursor: pointer; }
 .hero { height: 400px; position: relative; background: var(--sky); flex-shrink: 0; }
 .hero > svg { position: absolute; inset: 0; }
 .hero-top { position: absolute; top: 56px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: center; }
-.brand { color: var(--card); font-weight: 600; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+.brand { color: var(--card); font-weight: 600; font-size: 17px; letter-spacing: .02em; }
 .icon-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--card); display: flex; align-items: center; justify-content: center; }
 .hero-title { position: absolute; top: 130px; left: 20px; color: var(--card); }
 .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 8px; }
