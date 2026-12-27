@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlUla Weekend Escape</title>
+<meta name="claude:search" content="A clickable mobile app for a two-day weekend tour of AlUla, Saudi Arabia, for adults and teens. Browse highlights, switch between the Friday and Saturday plans, pick a weekend and book adults and teens. Desert sunset colours with teal and terracotta, like a travel booking app.">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --sand: #F4E9D8;
+    --card: #FBF3E6;
+    --line: #E2D2B8;
+    --teal: #0E4A4F;
+    --sky: #14535A;
+    --clay: #B4512A;
+    --rust: #8E3F22;
+    --ink: #1E2A2B;
+    --muted: #4A4033;
+    --body: #3D4A4B;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #DCCBB0;
+    font-family: Inter, system-ui, sans-serif;
+    color: var(--ink);
+  }
+  .phone {
+    width: 390px;
+    height: 844px;
+    max-width: 100vw;
+    max-height: 100vh;
+    background: var(--sand);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    border-radius: 36px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  }
+  @media (max-width: 430px) {
+    body { align-items: stretch; }
+    .phone { border-radius: 0; width: 100vw; height: 100vh; box-shadow: none; }
+  }
+  .display { font-family: 'Bricolage Grotesque', sans-serif; }
+  .screen { flex: 1; display: none; flex-direction: column; overflow: hidden; }
+  .screen.active { display: flex; }
+  button { font: inherit; cursor: pointer; }
+
+  /* Home */
+  .hero { height: 400px; position: relative; background: var(--sky); flex-shrink: 0; }
+  .hero svg { position: absolute; inset: 0; }
+  .hero-top { position: absolute; top: 56px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: center; }
+  .brand { color: var(--card); font-weight: 600; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+  .icon-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--card); display: flex; align-items: center; justify-content: center; }
+  .hero-title { position: absolute; top: 130px; left: 20px; color: var(--card); }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 8px; }
+  .hero-title h1 { margin: 0; font-weight: 800; font-size: 46px; line-height: .92; letter-spacing: -.02em; }
+  .content { flex: 1; display: flex; flex-direction: column; gap: 18px; padding: 4px 20px 0; overflow-y: auto; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 999px; background: var(--card); color: var(--teal); }
+  .chip.dark { background: var(--teal); color: var(--card); }
+  .section-title { font-weight: 700; font-size: 20px; color: var(--teal); margin-bottom: 10px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .hl { background: var(--card); border-radius: 14px; padding: 12px; }
+  .hl b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .hl span { font-size: 12px; line-height: 1.35; color: var(--muted); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; }
+  .price-label { font-size: 12px; color: var(--muted); }
+  .price { font-weight: 800; font-size: 22px; color: var(--teal); }
+  .cta { background: var(--clay); color: #fff; border: none; font-weight: 600; font-size: 16px; padding: 14px 26px; border-radius: 999px; text-decoration: none; }
+
+  /* Header for inner screens */
+  .header { padding: 56px 20px 12px; display: flex; flex-direction: column; gap: 14px; }
+  .header-row { display: flex; align-items: center; gap: 8px; }
+  .header h1 { margin: 0; font-weight: 800; font-size: 28px; color: var(--teal); }
+
+  /* Plan */
+  .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; background: #E9DAC2; padding: 4px; border-radius: 999px; }
+  .tab { border: none; border-radius: 999px; min-height: 44px; font-weight: 600; font-size: 14px; background: transparent; color: var(--teal); }
+  .tab[aria-selected="true"] { background: var(--teal); color: var(--card); }
+  .subtitle { font-size: 14px; color: var(--muted); }
+  .list { flex: 1; overflow-y: auto; padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .item { background: var(--card); border-radius: 16px; padding: 14px; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; }
+  .time { font-size: 14px; font-weight: 600; color: var(--teal); padding-top: 2px; }
+  .item-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 600; font-size: 16px; }
+  .item-text { font-size: 13px; line-height: 1.4; color: var(--body); margin-top: 4px; }
+  .tag { font-size: 10px; font-weight: 600; background: var(--clay); color: #fff; padding: 2px 7px; border-radius: 5px; }
+  .note { background: var(--teal); color: var(--card); border-radius: 16px; padding: 14px; font-size: 13px; line-height: 1.45; }
+
+  /* Book */
+  .form { flex: 1; padding: 8px 20px 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+  .label { font-weight: 600; font-size: 15px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .date { min-height: 48px; border-radius: 12px; border: 2px solid #CDB894; background: var(--card); color: var(--teal); font-weight: 600; font-size: 13px; }
+  .date[aria-pressed="true"] { border-color: var(--teal); background: var(--teal); color: var(--card); }
+  .counter-card { background: var(--card); border-radius: 16px; padding: 6px 16px; }
+  .counter { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; }
+  .counter + .counter { border-top: 1px solid var(--line); }
+  .counter small { display: block; font-size: 13px; color: var(--muted); }
+  .stepper { display: flex; align-items: center; gap: 12px; }
+  .step { width: 44px; height: 44px; border-radius: 50%; font-size: 20px; border: 2px solid var(--teal); background: transparent; color: var(--teal); }
+  .step.plus { border: none; background: var(--teal); color: var(--card); }
+  .count { min-width: 20px; text-align: center; font-weight: 600; font-size: 18px; }
+  .warn { font-size: 13px; color: var(--rust); font-weight: 500; }
+  input[type=tel] { width: 100%; height: 48px; margin-top: 6px; border-radius: 12px; border: 1px solid #CDB894; background: var(--card); padding: 0 14px; font: 16px Inter, sans-serif; color: var(--ink); }
+  .total { margin-top: auto; background: var(--teal); color: var(--card); border-radius: 20px; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .total .display { font-weight: 800; font-size: 20px; }
+  .total .cta { min-height: 48px; padding: 0 22px; }
+  .cta:disabled { opacity: .5; cursor: not-allowed; }
+  .done { flex: 1; padding: 40px 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+  .check { width: 88px; height: 88px; border-radius: 50%; background: var(--teal); display: flex; align-items: center; justify-content: center; }
+  .done h2 { margin: 0; font-weight: 800; font-size: 28px; color: var(--teal); }
+  .done p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--body); }
+  .link-btn { min-height: 44px; border: none; background: transparent; color: var(--teal); font-weight: 600; font-size: 15px; text-decoration: underline; }
+
+  /* Bottom nav */
+  nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--card); border-top: 1px solid var(--line); padding: 6px 8px 26px; }
+  nav button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px; min-height: 44px; border: none; background: none; color: var(--muted); font-size: 11px; font-weight: 600; }
+  nav button[aria-current="page"] { color: var(--clay); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- HOME -->
+  <section class="screen active" id="home" aria-label="Home">
+    <div class="hero">
+      <svg aria-hidden="true" width="100%" height="400" viewBox="0 0 390 400" preserveAspectRatio="xMidYMid slice">
+        <circle cx="290" cy="150" r="56" fill="#F2B45A"/>
+        <circle cx="290" cy="150" r="84" fill="#F2B45A" opacity=".18"/>
+        <g fill="#FBF3E6" opacity=".9"><circle cx="40" cy="70" r="1.4"/><circle cx="120" cy="110" r="1.2"/><circle cx="190" cy="60" r="1.6"/><circle cx="360" cy="60" r="1.2"/></g>
+        <path d="M0 290 C 60 265, 110 270, 160 280 C 220 292, 280 262, 390 272 L390 400 L0 400 Z" fill="#C86B3C"/>
+        <path d="M200 400 L200 270 C 200 235, 222 214, 248 210 C 276 205, 306 212, 322 232 C 340 254, 342 285, 342 310 L342 350 C 330 350, 324 330, 312 330 C 298 330, 292 365, 288 400 Z" fill="#8E3F22"/>
+        <path d="M0 340 C 90 325, 180 345, 270 340 C 320 337, 360 330, 390 332 L390 400 L0 400 Z" fill="#A9532C"/>
+        <path d="M0 372 C 120 360, 260 380, 390 366 L390 400 L0 400 Z" fill="#F4E9D8"/>
+      </svg>
+      <div class="hero-top">
+        <div class="brand">[YOUR TOUR COMPANY]</div>
+        <button class="icon-btn" id="saveBtn" aria-label="Save tour" aria-pressed="false">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B4512A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path id="heart" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+        </button>
+      </div>
+      <div class="hero-title">
+        <div class="eyebrow">Saudi Arabia · Fri – Sat</div>
+        <h1 class="display">AlUla<br>Weekend<br>Escape</h1>
+      </div>
+    </div>
+    <div class="content">
+      <div class="chips">
+        <span class="chip dark">Adults &amp; Teens 13–17</span>
+        <span class="chip">2 days · 1 night</span>
+      </div>
+      <div>
+        <div class="section-title display">Highlights</div>
+        <div class="grid2" id="highlights"></div>
+      </div>
+    </div>
+    <div class="bar">
+      <div><div class="price-label">From</div><div class="price display">[PRICE] SAR</div></div>
+      <button class="cta" data-go="book">Book now</button>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section class="screen" id="plan" aria-label="Plan">
+    <div class="header">
+      <div class="header-row">
+        <button class="icon-btn" data-go="home" aria-label="Back to home"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E4A4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <h1 class="display">Your plan</h1>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Day">
+        <button class="tab" role="tab" data-day="1" aria-selected="true">Fri · Day 1</button>
+        <button class="tab" role="tab" data-day="2" aria-selected="false">Sat · Day 2</button>
+      </div>
+      <div class="subtitle" id="daySubtitle"></div>
+    </div>
+    <div class="list">
+      <div id="dayItems" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div class="note">Teens 13–17 travel with a parent or guardian. Bring closed shoes, a hat and a warm layer for the night.</div>
+    </div>
+  </section>
+
+  <!-- BOOK -->
+  <section class="screen" id="book" aria-label="Book">
+    <div class="header">
+      <div class="header-row">
+        <button class="icon-btn" data-go="home" aria-label="Back to home"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E4A4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <h1 class="display">Book your trip</h1>
+      </div>
+    </div>
+
+    <div class="form" id="bookForm">
+      <div>
+        <div class="label">Choose a weekend</div>
+        <div class="grid3" id="dates"></div>
+      </div>
+      <div class="counter-card">
+        <div class="counter">
+          <div><div class="label">Adults</div><small>18+ · <span id="adultPriceLabel"></span></small></div>
+          <div class="stepper">
+            <button class="step" data-count="adults" data-delta="-1" aria-label="Remove adult">−</button>
+            <div class="count" id="adultsCount">2</div>
+            <button class="step plus" data-count="adults" data-delta="1" aria-label="Add adult">+</button>
+          </div>
+        </div>
+        <div class="counter">
+          <div><div class="label">Teens</div><small>13–17 · <span id="teenPriceLabel"></span></small></div>
+          <div class="stepper">
+            <button class="step" data-count="teens" data-delta="-1" aria-label="Remove teen">−</button>
+            <div class="count" id="teensCount">1</div>
+            <button class="step plus" data-count="teens" data-delta="1" aria-label="Add teen">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="warn hidden" id="teenWarn">Teens need at least one adult on the booking.</div>
+      <div>
+        <label class="label" for="phone">Mobile number</label>
+        <input id="phone" type="tel" placeholder="+966 5X XXX XXXX" autocomplete="tel">
+      </div>
+      <div class="total">
+        <div><div style="font-size:13px" id="summary"></div><div class="display" id="totalLabel"></div></div>
+        <button class="cta" id="confirmBtn">Confirm</button>
+      </div>
+    </div>
+
+    <div class="done hidden" id="doneView">
+      <div class="check"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FBF3E6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div>
+      <h2 class="display">You’re going to AlUla!</h2>
+      <p id="doneText"></p>
+      <button class="cta" data-go="plan">See your plan</button>
+      <button class="link-btn" id="editBtn">Edit booking</button>
+    </div>
+  </section>
+
+  <nav aria-label="Main">
+    <button data-go="home" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button data-go="plan"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Plan</button>
+    <button data-go="book"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/></svg>Book</button>
+  </nav>
+</div>
+
+<script>
+/* ---------- Edit your tour details here ---------- */
+const CONFIG = {
+  adultPrice: null,   // e.g. 1500  (SAR) — leave null to show [PRICE]
+  teenPrice: null,    // e.g. 1100  (SAR)
+  dates: ['[DATE 1]', '[DATE 2]', '[DATE 3]'],
+  maxPerType: 10
+};
+
+const HIGHLIGHTS = [
+  { title: 'Hegra Tombs', sub: 'First UNESCO site in Saudi' },
+  { title: 'Elephant Rock', sub: 'Golden-hour sunset' },
+  { title: 'Stargazing', sub: 'Desert night with telescopes' },
+  { title: 'Canyon Adventure', sub: 'Hike or via ferrata' }
+];
+
+const DAYS = {
+  1: { subtitle: 'Old Town & desert night', items: [
+    { time: '12:00', title: 'Arrive & check in', text: 'Airport pick-up, welcome drinks and lunch.' },
+    { time: '15:00', title: 'AlUla Old Town', text: 'Mud-brick lanes and markets with your guide.' },
+    { time: '17:00', title: 'Elephant Rock sunset', text: 'Golden-hour photos at the sandstone arch.', teen: true },
+    { time: '19:30', title: 'Desert dinner', text: 'Traditional Saudi dinner by the fire.' },
+    { time: '21:00', title: 'Stargazing', text: 'Telescopes and sky stories in the desert.', teen: true }
+  ]},
+  2: { subtitle: 'Ancient Hegra & canyons', items: [
+    { time: '07:30', title: 'Breakfast', text: 'An early start before the heat.' },
+    { time: '08:30', title: 'Hegra (Mada’in Salih)', text: 'Nabataean tombs, a UNESCO World Heritage site.' },
+    { time: '12:30', title: 'Lunch & rest', text: 'Cool down and recharge.' },
+    { time: '14:30', title: 'Canyon adventure', text: 'Guided hike or via ferrata with an instructor.', teen: true },
+    { time: '17:00', title: 'Maraya & farewell', text: 'Photo stop at the mirrored building, then home.' }
+  ]}
+};
+
+/* ---------- State ---------- */
+const state = { screen: 'home', saved: false, day: 1, date: 0, adults: 2, teens: 1, done: false };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const money = (n) => n == null ? '[PRICE] SAR' : n.toLocaleString('en-US') + ' SAR';
+
+/* ---------- Render ---------- */
+function renderHighlights() {
+  $('highlights').innerHTML = HIGHLIGHTS.map(h =>
+    `<div class="hl"><b>${esc(h.title)}</b><span>${esc(h.sub)}</span></div>`).join('');
+}
+
+function renderPlan() {
+  const d = DAYS[state.day];
+  $('daySubtitle').textContent = d.subtitle;
+  $('dayItems').innerHTML = d.items.map(i => `
+    <div class="item">
+      <div class="time">${esc(i.time)}</div>
+      <div>
+        <div class="item-title">${esc(i.title)}${i.teen ? '<span class="tag">TEEN PICK</span>' : ''}</div>
+        <div class="item-text">${esc(i.text)}</div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('.tab').forEach(t =>
+    t.setAttribute('aria-selected', String(Number(t.dataset.day) === state.day)));
+}
+
+function renderBook() {
+  $('dates').innerHTML = CONFIG.dates.map((d, i) =>
+    `<button class="date" data-date="${i}" aria-pressed="${i === state.date}">${esc(d)}</button>`).join('');
+  $('adultsCount').textContent = state.adults;
+  $('teensCount').textContent = state.teens;
+  $('adultPriceLabel').textContent = money(CONFIG.adultPrice);
+  $('teenPriceLabel').textContent = money(CONFIG.teenPrice);
+
+  const summary = `${state.adults} ${state.adults === 1 ? 'adult' : 'adults'}, ${state.teens} ${state.teens === 1 ? 'teen' : 'teens'}`;
+  const hasPrices = CONFIG.adultPrice != null && CONFIG.teenPrice != null;
+  const total = hasPrices ? state.adults * CONFIG.adultPrice + state.teens * CONFIG.teenPrice : null;
+
+  $('summary').textContent = summary;
+  $('totalLabel').textContent = 'Total ' + money(total);
+  $('teenWarn').classList.toggle('hidden', !(state.teens > 0 && state.adults === 0));
+  $('confirmBtn').disabled = state.adults === 0;
+
+  $('bookForm').classList.toggle('hidden', state.done);
+  $('doneView').classList.toggle('hidden', !state.done);
+  $('doneText').textContent = `${summary} · ${CONFIG.dates[state.date]}. We’ll send the details by SMS.`;
+}
+
+function go(screen) {
+  state.screen = screen;
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === screen));
+  document.querySelectorAll('nav button').forEach(b => {
+    if (b.dataset.go === screen) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  if (t.dataset.go) go(t.dataset.go);
+  if (t.dataset.day) { state.day = Number(t.dataset.day); renderPlan(); }
+  if (t.dataset.date) { state.date = Number(t.dataset.date); renderBook(); }
+  if (t.dataset.count) {
+    const k = t.dataset.count;
+    state[k] = Math.max(0, Math.min(CONFIG.maxPerType, state[k] + Number(t.dataset.delta)));
+    renderBook();
+  }
+});
+
+$('saveBtn').addEventListener('click', () => {
+  state.saved = !state.saved;
+  $('heart').setAttribute('fill', state.saved ? '#B4512A' : 'none');
+  $('saveBtn').setAttribute('aria-pressed', String(state.saved));
+});
+$('confirmBtn').addEventListener('click', () => { if (state.adults > 0) { state.done = true; renderBook(); } });
+$('editBtn').addEventListener('click', () => { state.done = false; renderBook(); });
+
+renderHighlights();
+renderPlan();
+renderBook();
+</script>
+</body>
+</html>
