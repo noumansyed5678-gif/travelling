@@ -5,6 +5,9 @@ import { bookingTotal, todayInSaudi } from "./tour";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+/** True while MyFatoorah's test system is used, where no real money moves. Visitors are told. */
+export const testPayments = () => paymentsOn() && new URL(process.env.MYFATOORAH_API_URL!).hostname === "apitest.myfatoorah.com";
+
 const PAGE_MINUTES = 60; // how long a payment page stays open
 
 /** Off until every setting is there, including the one for payment reports, so no payment can go unnoticed. */

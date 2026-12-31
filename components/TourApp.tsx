@@ -51,7 +51,7 @@ function Counter({ name, detail, value, onChange }: {
   );
 }
 
-export default function TourApp({ payOnline }: { payOnline: boolean }) {
+export default function TourApp({ payOnline, payTest }: { payOnline: boolean; payTest: boolean }) {
   const [screen, setScreen] = useState<Screen>("home");
   const [saved, setSaved] = useState(false);
   const [day, setDay] = useState(0);
@@ -245,6 +245,7 @@ export default function TourApp({ payOnline }: { payOnline: boolean }) {
                     : "Your booking wasn’t saved. Please try again"}{CONFIG.whatsapp && " or book on WhatsApp"}.
                 </div>
               )}
+              {payTest && <div className="warn">Test payments only: no real money is taken. Please don’t use a real card.</div>}
               <div className="total">
                 <div><div className="summary">{summary}</div><div className="display">Total {money(total)}</div></div>
                 <button className="cta" disabled={!canBook || saving} onClick={confirm}>{saving ? "Saving…" : payOnline ? "Pay now" : "Confirm"}</button>
