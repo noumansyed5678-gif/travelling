@@ -3,7 +3,7 @@
 .dialog { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--sand); color: var(--ink); }
 .dialog::backdrop { background: rgb(6 20 22 / .75); }
 .frame { position: relative; height: 100%; display: flex; flex-direction: column; }
-.close { position: absolute; z-index: 1; top: 16px; right: 16px; }
+.close { position: absolute; z-index: 2; top: 16px; right: 16px; }
 
 /* The gap keeps the edge of the next picture out of sight */
 .pages { flex: 1; min-height: 0; display: flex; gap: 8px; overflow: auto hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; overscroll-behavior: contain; }
