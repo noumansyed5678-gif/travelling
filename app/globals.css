@@ -13,30 +13,19 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #DCCBB0;
+  background: var(--sand);
   font-family: var(--font-body), system-ui, sans-serif;
   color: var(--ink);
 }
-.phone {
-  width: 390px;
-  height: 844px;
-  max-width: 100vw;
-  max-height: 100vh;
+/* On phones the app fills the screen and each part scrolls inside it. Wide screens are at the end. */
+.app {
+  height: 100vh;
+  height: 100dvh;
   background: var(--sand);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   position: relative;
-  border-radius: 36px;
-  box-shadow: 0 20px 60px rgba(0,0,0,.25);
-}
-@media (max-width: 430px) {
-  body { align-items: stretch; }
-  .phone { border-radius: 0; width: 100vw; height: 100vh; box-shadow: none; }
 }
 .display { font-family: var(--font-display), sans-serif; }
 .screen { flex: 1; display: none; flex-direction: column; overflow: hidden; }
@@ -45,7 +34,7 @@ button { font: inherit; cursor: pointer; }
 
 /* Home */
 .hero { height: 400px; position: relative; background: var(--sky); flex-shrink: 0; }
-.hero > svg { position: absolute; inset: 0; }
+.hero > svg { position: absolute; inset: 0; height: 100%; }
 .hero-top { position: absolute; top: 56px; left: 20px; right: 20px; display: flex; justify-content: flex-end; align-items: center; }
 .icon-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--card); display: flex; align-items: center; justify-content: center; }
 .hero-title { position: absolute; top: 130px; left: 20px; color: var(--card); }
@@ -110,7 +99,7 @@ input { width: 100%; height: 48px; margin-top: 6px; border-radius: 12px; border:
 .link-btn { min-height: 44px; border: none; background: transparent; color: var(--teal); font-weight: 600; font-size: 15px; text-decoration: underline; }
 
 /* Bottom nav */
-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--card); border-top: 1px solid var(--line); padding: 6px 8px 26px; }
+nav { order: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--card); border-top: 1px solid var(--line); padding: 6px 8px 26px; }
 nav button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px; min-height: 44px; border: none; background: none; color: var(--muted); font-size: 11px; font-weight: 600; }
 nav button[aria-current="page"] { color: var(--clay); }
 .hidden { display: none !important; }
@@ -143,3 +132,78 @@ nav button[aria-current="page"] { color: var(--clay); }
 .day-items { display: flex; flex-direction: column; gap: 10px; }
 .summary { font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .scene { transition: none; } }
+.wide-only { display: none; }
+.form-part { display: contents; }
+
+/* Tablets and computers: a normal web page across the whole screen, with the menu on top */
+@media (min-width: 768px) {
+  .app { --gutter: max(32px, calc((100vw - 1180px) / 2)); height: auto; min-height: 100vh; overflow: visible; }
+  .wide-only { display: block; }
+  .narrow-only { display: none; }
+  .screen { overflow: visible; }
+
+  nav { order: 0; position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 4px; padding: 12px var(--gutter); border-top: 0; border-bottom: 1px solid var(--line); }
+  .brand { margin-right: auto; font-weight: 800; font-size: 22px; color: var(--teal); }
+  nav button, .nav-account { padding: 10px 16px; border-radius: 999px; font-size: 15px; font-weight: 600; }
+  nav button svg { display: none; }
+  nav button:hover { background: var(--sand); }
+  .nav-account { margin-left: 8px; background: var(--teal); color: var(--card); text-decoration: none; }
+
+  .hero { height: clamp(360px, 50vh, 680px); }
+  .hero-top { top: 28px; left: var(--gutter); right: var(--gutter); }
+  .hero-title { top: 50%; left: var(--gutter); transform: translateY(-54%); }
+  .hero-title h1 { font-size: clamp(56px, 7vw, 96px); }
+  .eyebrow { font-size: 14px; margin-bottom: 14px; }
+
+  .content { flex: none; position: relative; margin-top: -2px; background: var(--sand); gap: 24px; padding: 14px var(--gutter) 0; overflow: visible; }
+  .chip { font-size: 15px; padding: 8px 16px; }
+  .section-title { font-size: 28px; margin-bottom: 14px; }
+  .grid2 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .hl { padding: 20px; }
+  .hl b { font-size: 18px; }
+  .hl span { font-size: 15px; }
+  .bar { margin: 28px var(--gutter) 48px; padding: 20px 24px; border-radius: 20px; background: var(--card); }
+  .price-label { font-size: 14px; }
+  .price { font-size: 30px; }
+
+  .header { padding: 40px var(--gutter) 20px; }
+  .header h1 { font-size: 40px; }
+  .tabs { width: 420px; }
+  .subtitle { font-size: 16px; }
+
+  .list { flex: none; overflow: visible; padding: 4px var(--gutter) 56px; gap: 16px; }
+  .plan-list { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; gap: 24px; }
+  .day-items { gap: 14px; }
+  .item { padding: 20px; grid-template-columns: 64px minmax(0, 1fr); }
+  .item-title { font-size: 18px; }
+  .item-text, .note { font-size: 15px; line-height: 1.5; }
+  .tag { font-size: 12px; }
+  .note { padding: 20px; }
+  .card-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .card-list > :not(.item, .booking) { grid-column: 1 / -1; }
+  .card-list > .link-btn { justify-self: start; padding: 0; }
+
+  .form { flex: none; padding: 8px 0 0; gap: 18px; overflow: visible; }
+  /* Log in and other short pages: a card in the middle */
+  main .screen:has(> .form, > .done) { flex: none; width: 480px; margin: auto; padding: 36px; border-radius: 28px; background: var(--card); }
+  main .screen:has(> .form, > .done) .header { padding: 0 0 20px; }
+  main .screen:has(> .form, > .done) .icon-btn { background: var(--sand); }
+  main .form input { background: #fff; }
+  main .done { padding: 12px 0 0; }
+  .book-form { max-width: none; margin: 0; padding: 8px var(--gutter) 56px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; gap: 32px; }
+  .form-part { display: flex; flex-direction: column; gap: 20px; }
+  .book-form .form-part + .form-part { padding: 24px; border-radius: 20px; background: var(--card); }
+  .book-form .form-part + .form-part input { background: #fff; }
+  .date { min-height: 64px; font-size: 16px; }
+  .date small { font-size: 13px; }
+  .counter-card { padding: 8px 24px; }
+  .label { font-size: 16px; }
+  .counter small, .warn, .summary { font-size: 14px; }
+  .total { margin-top: 0; flex-wrap: wrap; }
+  .total .cta { flex-grow: 1; }
+  .total .display { white-space: nowrap; }
+  .total .display { font-size: 24px; }
+  .done { padding: 72px 32px; }
+  .done h2 { font-size: 36px; }
+  .done p { max-width: 520px; font-size: 17px; }
+}

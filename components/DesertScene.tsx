@@ -229,7 +229,8 @@ export default function DesertScene() {
       eased.x += (aim.x - eased.x) * 0.05;
       eased.y += (aim.y - eased.y) * 0.05;
       camera.position.set(Math.sin(t * 0.22) * 0.7 + eased.x * 0.9, 1.35 - eased.y * 0.25, 11);
-      camera.lookAt(0.15, 2.65, 0);
+      // On wide screens, look further left so the rock sits clear of the title.
+      camera.lookAt(camera.aspect > 1.3 ? -1.3 : 0.15, 2.65, 0);
       starMat.opacity = 0.75 + Math.sin(t * 1.4) * 0.2;
       renderer.render(scene, camera);
     };

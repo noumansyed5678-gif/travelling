@@ -14,10 +14,10 @@ export function Icon({ size, width = 2, color = "currentColor", children }: {
 
 export const BackArrow = () => <Icon size={20} color="#0E4A4F"><path d="M15 18l-6-6 6-6" /></Icon>;
 
-/** The phone frame and header shared by the account pages. */
+/** The page and header shared by the account pages. */
 export function AccountShell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
-    <main className="phone">
+    <main className="app">
       <div className="screen active">
         <div className="header">
           <div className="header-row">

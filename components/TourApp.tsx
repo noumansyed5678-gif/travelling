@@ -60,7 +60,7 @@ export default function TourApp({ payOnline }: { payOnline: boolean }) {
   const [teens, setTeens] = useState(1);
   const [phone, setPhone] = useState("");
   const [phoneError, setPhoneError] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<"" | "error" | "limited">("");
   const [saving, startSaving] = useTransition();
   const [done, setDone] = useState(false);
 
@@ -76,16 +76,21 @@ export default function TourApp({ payOnline }: { payOnline: boolean }) {
   const canBook = adults > 0 && !!weekend;
   const confirm = () => {
     if (!isPhone(phone)) return setPhoneError(true);
-    setFailed(false);
+    setFailed("");
     startSaving(async () => {
-      const { ok, payUrl } = await import("@/lib/auth")
+      const { ok, limited, payUrl } = await import("@/lib/auth")
         .then(({ accessToken }) => accessToken())
         .then((token) => saveBooking({ weekend: weekend.id, adults, teens, phone, token }))
-        .catch(() => ({ ok: false, payUrl: undefined }));
+        .catch(() => ({ ok: false, limited: false, payUrl: undefined }));
       if (payUrl) window.location.assign(payUrl);
       else if (ok) setDone(true);
-      else setFailed(true);
+      else setFailed(limited ? "limited" : "error");
     });
+  };
+  // On wide screens the whole page scrolls, so start each screen from its top.
+  const go = (s: Screen) => {
+    setScreen(s);
+    window.scrollTo(0, 0);
   };
   const cls = (s: Screen) => `screen${screen === s ? " active" : ""}`;
 
@@ -97,7 +102,17 @@ export default function TourApp({ payOnline }: { payOnline: boolean }) {
   ];
 
   return (
-    <div className="phone">
+    <div className="app">
+      <nav aria-label="Main">
+        <span className="brand display wide-only">{CONFIG.company}</span>
+        {nav.map((n) => (
+          <button key={n.id} onClick={() => go(n.id)} aria-current={screen === n.id ? "page" : undefined}>
+            <Icon size={22}>{n.icon}</Icon>{n.label}
+          </button>
+        ))}
+        <Link className="nav-account wide-only" href="/account">Your account</Link>
+      </nav>
+
       <section className={cls("home")} aria-label="Home">
         <div className="hero">
           <svg aria-hidden="true" width="100%" height="400" viewBox="0 0 390 400" preserveAspectRatio="xMidYMid slice">
@@ -112,7 +127,7 @@ export default function TourApp({ payOnline }: { payOnline: boolean }) {
           </svg>
           <div className="hero-top">
             <div className="hero-actions">
-              <Link className="icon-btn" href="/account" aria-label="Your account">
+              <Link className="icon-btn narrow-only" href="/account" aria-label="Your account">
                 <Icon size={20} color="#B4512A"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></Icon>
               </Link>
               <button className="icon-btn" onClick={() => setSaved(!saved)} aria-label="Save tour" aria-pressed={saved}>
@@ -141,12 +156,12 @@ export default function TourApp({ payOnline }: { payOnline: boolean }) {
         </div>
         <div className="bar">
           <div><div className="price-label">From</div><div className="price display">{money(teenPrice ?? adultPrice)}</div></div>
-          <button className="cta" onClick={() => setScreen("book")}>Book now</button>
+          <button className="cta" onClick={() => go("book")}>Book now</button>
         </div>
       </section>
 
       <section className={cls("plan")} aria-label="Plan">
-        <BackHeader title="Your plan" onBack={() => setScreen("home")}>
+        <BackHeader title="Your plan" onBack={() => go("home")}>
           <div className="tabs" role="tablist" aria-label="Day">
             {DAYS.map((d, i) => (
               <button className="tab" role="tab" key={d.tab} aria-selected={i === day} onClick={() => setDay(i)}>{d.tab}</button>
@@ -154,7 +169,7 @@ export default function TourApp({ payOnline }: { payOnline: boolean }) {
           </div>
           <div className="subtitle">{DAYS[day].subtitle}</div>
         </BackHeader>
-        <div className="list">
+        <div className="list plan-list">
           <div className="day-items">
             {DAYS[day].items.map((i) => (
               <div className="item" key={i.time}>
@@ -171,10 +186,10 @@ export default function TourApp({ payOnline }: { payOnline: boolean }) {
       </section>
 
       <section className={cls("places")} aria-label="Places">
-        <BackHeader title="Family places" onBack={() => setScreen("home")}>
+        <BackHeader title="Family places" onBack={() => go("home")}>
           <div className="subtitle">Ideas for your next trip, in countries near Saudi Arabia</div>
         </BackHeader>
-        <div className="list">
+        <div className="list card-list">
           {PLACES.map((p) => (
             <div className="item" key={p.name}>
               <div className="place-icon"><Icon size={24}>{PLACE_ICONS[p.kind]}</Icon></div>
@@ -189,63 +204,61 @@ export default function TourApp({ payOnline }: { payOnline: boolean }) {
       </section>
 
       <section className={cls("book")} aria-label="Book">
-        <BackHeader title="Book your trip" onBack={() => setScreen("home")} />
+        <BackHeader title="Book your trip" onBack={() => go("home")} />
         {done ? (
           <div className="done">
             <div className="check"><Icon size={40} width={2.4} color="#FBF3E6"><path d="M5 12l5 5 9-10" /></Icon></div>
             <h2 className="display">Booking received!</h2>
             <p>{summary} · {weekendText}. We’ll contact you on {phone.trim()}.</p>
-            <button className="cta" onClick={() => setScreen("plan")}>See your plan</button>
+            <button className="cta" onClick={() => go("plan")}>See your plan</button>
             <button className="link-btn" onClick={() => setDone(false)}>Make another booking</button>
           </div>
         ) : (
-          <div className="form">
-            <div>
-              <div className="label">Choose a weekend</div>
-              <div className="grid3">
-                {weekends.map((w) => (
-                  <button className="date" key={w.id} aria-pressed={w === weekend} onClick={() => setWeekendId(w.id)}>{w.days}<small>{w.year}</small></button>
-                ))}
+          <div className="form book-form">
+            <div className="form-part">
+              <div>
+                <div className="label">Choose a weekend</div>
+                <div className="grid3">
+                  {weekends.map((w) => (
+                    <button className="date" key={w.id} aria-pressed={w === weekend} onClick={() => setWeekendId(w.id)}>{w.days}<small>{w.year}</small></button>
+                  ))}
+                </div>
               </div>
-            </div>
-            <div className="counter-card">
-              <Counter name="Adult" detail={`18+ · ${money(adultPrice)}`} value={adults} onChange={setAdults} />
-              <Counter name="Teen" detail={`13–17 · ${money(teenPrice)}`} value={teens} onChange={setTeens} />
-            </div>
-            {teens > 0 && adults === 0 && <div className="warn">Teens need at least one adult on the booking.</div>}
-            <div>
-              <label className="label" htmlFor="phone">Mobile number</label>
-              <input id="phone" type="tel" placeholder="+966 5X XXX XXXX" autoComplete="tel" value={phone}
-                aria-invalid={phoneError} aria-describedby={phoneError ? "phone-error" : undefined}
-                onChange={(e) => { setPhone(e.target.value); setPhoneError(false); }} />
-              {phoneError && <div className="warn" id="phone-error" role="alert">Enter a valid mobile number with its country code.</div>}
-            </div>
-            {failed && (
-              <div className="warn" role="alert">
-                Your booking wasn’t saved. Please try again{CONFIG.whatsapp && " or book on WhatsApp"}.
+              <div className="counter-card">
+                <Counter name="Adult" detail={`18+ · ${money(adultPrice)}`} value={adults} onChange={setAdults} />
+                <Counter name="Teen" detail={`13–17 · ${money(teenPrice)}`} value={teens} onChange={setTeens} />
               </div>
-            )}
-            <div className="total">
-              <div><div className="summary">{summary}</div><div className="display">Total {money(total)}</div></div>
-              <button className="cta" disabled={!canBook || saving} onClick={confirm}>{saving ? "Saving…" : payOnline ? "Pay now" : "Confirm"}</button>
+              {teens > 0 && adults === 0 && <div className="warn">Teens need at least one adult on the booking.</div>}
             </div>
-            {CONFIG.whatsapp && canBook ? (
-              <a className="whatsapp" target="_blank" rel="noopener noreferrer"
-                href={whatsappLink(CONFIG.whatsapp, { weekend: weekendText, guests: summary, total })}>Book on WhatsApp</a>
-            ) : (
-              <button className="whatsapp" disabled>Book on WhatsApp{!CONFIG.whatsapp && " [NUMBER]"}</button>
-            )}
+            <div className="form-part">
+              <div>
+                <label className="label" htmlFor="phone">Mobile number</label>
+                <input id="phone" type="tel" placeholder="+966 5X XXX XXXX" autoComplete="tel" value={phone}
+                  aria-invalid={phoneError} aria-describedby={phoneError ? "phone-error" : undefined}
+                  onChange={(e) => { setPhone(e.target.value); setPhoneError(false); }} />
+                {phoneError && <div className="warn" id="phone-error" role="alert">Enter a valid mobile number with its country code.</div>}
+              </div>
+              {failed && (
+                <div className="warn" role="alert">
+                  {failed === "limited"
+                    ? "Too many bookings were made with this number or connection. Please try again later"
+                    : "Your booking wasn’t saved. Please try again"}{CONFIG.whatsapp && " or book on WhatsApp"}.
+                </div>
+              )}
+              <div className="total">
+                <div><div className="summary">{summary}</div><div className="display">Total {money(total)}</div></div>
+                <button className="cta" disabled={!canBook || saving} onClick={confirm}>{saving ? "Saving…" : payOnline ? "Pay now" : "Confirm"}</button>
+              </div>
+              {CONFIG.whatsapp && canBook ? (
+                <a className="whatsapp" target="_blank" rel="noopener noreferrer"
+                  href={whatsappLink(CONFIG.whatsapp, { weekend: weekendText, guests: summary, total })}>Book on WhatsApp</a>
+              ) : (
+                <button className="whatsapp" disabled>Book on WhatsApp{!CONFIG.whatsapp && " [NUMBER]"}</button>
+              )}
+            </div>
           </div>
         )}
       </section>
-
-      <nav aria-label="Main">
-        {nav.map((n) => (
-          <button key={n.id} onClick={() => setScreen(n.id)} aria-current={screen === n.id ? "page" : undefined}>
-            <Icon size={22}>{n.icon}</Icon>{n.label}
-          </button>
-        ))}
-      </nav>
     </div>
   );
 }

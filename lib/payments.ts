@@ -1,5 +1,5 @@
 import "server-only";
-import { supabasePost } from "./db";
+import { serverRpc } from "./db";
 import { bookingTotal, todayInSaudi } from "./tour";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -23,16 +23,13 @@ async function myfatoorah(path: string, body?: unknown) {
   return json.Data;
 }
 
-const asServer = async (name: string, args: object) =>
-  (await supabasePost(`rpc/${name}`, { p_secret: process.env.PAYMENT_DB_SECRET, ...args })).json();
-
 /** Opens a MyFatoorah payment page for an unpaid booking and returns its address. */
 export async function startPayment(bookingId: string, siteOrigin: string): Promise<string> {
   if (!UUID.test(bookingId)) throw new Error("not a booking id");
-  const [due] = await asServer("payment_due", { p_booking: bookingId });
+  const [due] = await serverRpc("payment_due", { p_booking: bookingId });
   if (!due || due.weekend <= todayInSaudi()) throw new Error("nothing to pay for this booking");
 
-  // Visitors can write to the bookings table, so its total is only used if it matches our own prices.
+  // The saved total is only used if it still matches our own prices.
   const amount = bookingTotal(due.adults, due.teens);
   if (!amount || amount !== Number(due.total_kwd)) throw new Error("the booking's total doesn't match the current prices");
 
@@ -62,7 +59,7 @@ export async function confirmPayment(paymentId: string): Promise<{ result: Payme
   }
   if (Amount.DisplayCurrency !== "KWD") throw new Error(`paid in ${Amount.DisplayCurrency}, not KWD`);
   // The invoice id stays the same if the customer reloads or tries twice on one page.
-  const recorded = await asServer("record_payment", {
+  const recorded = await serverRpc("record_payment", {
     p_booking: bookingId,
     p_payment_id: String(Invoice.Id),
     p_paid_kwd: Number(Amount.ValueInDisplayCurrency),

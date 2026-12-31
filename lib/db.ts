@@ -18,3 +18,10 @@ export async function supabasePost(path: string, body: unknown, token?: string) 
   if (!res.ok) throw new Error(`Supabase answered ${res.status}`);
   return res;
 }
+
+/** Calls a database function that only this server may use, and returns its answer. */
+export async function serverRpc(name: string, args: object, token?: string) {
+  const secret = process.env.PAYMENT_DB_SECRET;
+  if (!secret) throw new Error("PAYMENT_DB_SECRET is missing. See .env.example.");
+  return (await supabasePost(`rpc/${name}`, { p_secret: secret, ...args }, token)).json();
+}

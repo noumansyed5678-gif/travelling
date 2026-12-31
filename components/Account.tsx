@@ -68,7 +68,7 @@ export default function Account({ payOnline }: { payOnline: boolean }) {
 
   return (
     <AccountShell title={data?.owner ? "All bookings" : "Your bookings"} subtitle={user?.email}>
-      <div className="list">
+      <div className="list card-list">
         {error && <div className="warn" role="alert">{error}</div>}
         {!data && !error && <p className="empty">Loading…</p>}
         {data?.bookings.length === 0 && (
