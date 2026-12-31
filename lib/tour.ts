@@ -24,16 +24,16 @@ export const HIGHLIGHTS = [
 
 export type PlaceKind = "history" | "fun" | "sea" | "desert";
 
-/** Family ideas in neighbouring countries. These are not part of the weekend tour. */
-export const PLACES: { name: string; country: string; kind: PlaceKind; text: string }[] = [
-  { name: "The Scientific Center", country: "Kuwait", kind: "sea", text: "A large aquarium and hands-on science exhibits on the Salmiya seafront." },
-  { name: "Bahrain Fort", country: "Bahrain", kind: "history", text: "A UNESCO-listed fort by the sea with room to run around and a museum beside it." },
-  { name: "Museum of Islamic Art", country: "Qatar", kind: "history", text: "Treasures from across the Islamic world, next to a waterfront park in Doha." },
-  { name: "Yas Island", country: "UAE", kind: "fun", text: "Abu Dhabi’s theme park island, with Ferrari World, Yas Waterworld and SeaWorld." },
-  { name: "Dubai Aquarium", country: "UAE", kind: "sea", text: "Sharks and rays inside The Dubai Mall, a short walk from the Burj Khalifa." },
-  { name: "Mutrah, Muscat", country: "Oman", kind: "sea", text: "An old covered market and a harbour promenade for an easy evening walk." },
-  { name: "Petra", country: "Jordan", kind: "history", text: "The Nabataean capital, carved by the same people who built Hegra’s tombs." },
-  { name: "Wadi Rum", country: "Jordan", kind: "desert", text: "Red desert valleys with jeep rides, camp stays and star-filled nights." },
+/** Family ideas in Saudi Arabia. These are not part of the weekend tour. */
+export const PLACES: { name: string; city: string; kind: PlaceKind; text: string }[] = [
+  { name: "Six Flags Qiddiya City", city: "Riyadh", kind: "fun", text: "A big theme park with gentle rides for children and record-breaking coasters for teens." },
+  { name: "Boulevard World", city: "Riyadh", kind: "fun", text: "Food, shows and streets styled after countries around the world. Open during Riyadh Season, in the cooler months." },
+  { name: "Diriyah", city: "Riyadh", kind: "history", text: "The mud-brick city where the Saudi state began, a UNESCO site, with restaurants beside it at Bujairi Terrace." },
+  { name: "Fakieh Aquarium", city: "Jeddah", kind: "sea", text: "Sharks, rays and bright Red Sea fish, plus a dolphin and sea lion show." },
+  { name: "teamLab Borderless", city: "Jeddah", kind: "fun", text: "Rooms of moving light and colour that children can walk through and touch, beside historic Jeddah." },
+  { name: "Ithra Children’s Museum", city: "Dhahran", kind: "fun", text: "Hands-on exhibits and workshops made for children up to 12 and their parents." },
+  { name: "Al Hada Cable Car", city: "Taif", kind: "desert", text: "A long ride over the mountains, down to a family park at the bottom." },
+  { name: "Al-Ahsa Oasis", city: "Al-Ahsa", kind: "desert", text: "A UNESCO-listed oasis with millions of palm trees and the cool caves of Al Qarah Mountain." },
 ];
 
 type Item = { time: string; title: string; text: string; teen?: boolean };

@@ -192,19 +192,19 @@ export default function TourApp({ payOnline, payTest }: { payOnline: boolean; pa
 
       <section className={cls("places")} aria-label="Places">
         <BackHeader title="Family places" onBack={() => go("home")}>
-          <div className="subtitle">Ideas for your next trip, in countries near Saudi Arabia</div>
+          <div className="subtitle">The best family days out in Saudi Arabia</div>
         </BackHeader>
         <div className="list card-list">
           {PLACES.map((p) => (
             <div className="item" key={p.name}>
               <div className="place-icon"><Icon size={24}>{PLACE_ICONS[p.kind]}</Icon></div>
               <div>
-                <div className="item-title">{p.name}<span className="tag country">{p.country}</span></div>
+                <div className="item-title">{p.name}<span className="tag country">{p.city}</span></div>
                 <div className="item-text">{p.text}</div>
               </div>
             </div>
           ))}
-          <div className="note">These places are not part of our weekend tour. Check visas, travel advice and opening times before you go.</div>
+          <div className="note">These places are not part of our weekend tour. Check travel advice, opening times and tickets before you go.</div>
         </div>
       </section>
 
