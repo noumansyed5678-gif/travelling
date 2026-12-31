@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, useTransition, useSyncExternalStore, type ReactNode } from "react";
 import { saveBooking } from "@/app/actions";
 import { CONFIG, DAYS, HIGHLIGHTS, PLACES, bookingTotal, isPhone, money, plural, todayInSaudi, upcomingWeekends, weekendLabel, whatsappLink, type PlaceKind } from "@/lib/tour";
+import Magazine from "./Magazine";
 import ThemeButton from "./ThemeButton";
 import { BackArrow, Icon } from "./ui";
 
@@ -128,6 +129,7 @@ export default function TourApp({ payOnline, payTest }: { payOnline: boolean; pa
             <path d="M-4 372 C 120 360, 260 380, 394 366 L394 404 L-4 404 Z" className="sand-edge" />
           </svg>
           <div className="hero-top">
+            <Magazine onBook={() => go("book")} />
             <div className="hero-actions">
               <ThemeButton className="icon-btn narrow-only" />
               <Link className="icon-btn narrow-only" href="/account" aria-label="Your account">

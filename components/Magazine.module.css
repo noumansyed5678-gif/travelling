@@ -1,0 +1,52 @@
+.open { min-height: 44px; margin-right: auto; padding: 0 16px 0 12px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: var(--card); color: var(--accent); font-size: 14px; font-weight: 700; }
+
+.dialog { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--sand); color: var(--ink); }
+.dialog::backdrop { background: rgb(6 20 22 / .75); }
+.frame { position: relative; height: 100%; display: flex; flex-direction: column; }
+.close { position: absolute; z-index: 1; top: 16px; right: 16px; }
+
+/* The gap keeps the edge of the next picture out of sight */
+.pages { flex: 1; min-height: 0; display: flex; gap: 8px; overflow: auto hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; overscroll-behavior: contain; }
+.pages:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.page, .cover { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; position: relative; }
+.picture { object-fit: cover; }
+
+.page { display: flex; flex-direction: column; overflow-y: auto; }
+.photo { position: relative; flex: 0 0 46%; min-height: 220px; }
+.text { padding: 22px 24px; }
+.number { font-size: 13px; font-weight: 700; color: var(--accent); }
+.text h2 { margin: 4px 0 10px; font-size: 32px; font-weight: 800; line-height: 1.05; color: var(--teal); }
+.text p { margin: 0 0 16px; max-width: 60ch; font-size: 15px; line-height: 1.55; color: var(--body); }
+.text dl { margin: 0; font-size: 14px; }
+.text dl div { display: grid; grid-template-columns: 104px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.text dt { color: var(--muted); }
+.text dd { margin: 0; font-weight: 600; }
+.text .credit { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+.credit a { color: inherit; }
+
+.cover { overflow: hidden; color: #FBF3E6; }
+.cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(6 24 27 / .72), rgb(6 24 27 / .1) 55%); }
+.coverText { position: absolute; z-index: 1; top: 0; left: 0; right: 0; padding: 72px 28px 0; }
+.coverText h2 { margin: 0 0 10px; font-size: clamp(44px, 13vw, 76px); font-weight: 800; line-height: .95; }
+.coverText p { margin: 0 0 20px; font-size: 17px; }
+
+.controls { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px max(10px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+.controls button:disabled { opacity: .35; cursor: default; }
+
+/* Tablets and computers: an open magazine in the middle, with the picture on the left page */
+@media (min-width: 768px) {
+  /* Room for the button above the home title */
+  :global(.hero):has(.open) { height: clamp(440px, 50vh, 680px); }
+  :global(.hero):has(.open) :global(.hero-title) { top: max(92px, calc(54% - 150px)); transform: none; }
+
+  .dialog { width: min(1080px, calc(100vw - 64px)); height: min(720px, calc(100dvh - 64px)); margin: auto; border-radius: 20px; overflow: hidden; }
+  .page { flex-direction: row; overflow: hidden; }
+  .photo { flex-basis: 55%; }
+  .text { flex: 1; min-width: 0; padding: 56px 40px 32px; overflow-y: auto; align-self: stretch; display: flex; flex-direction: column; justify-content: safe center; box-shadow: inset 18px 0 22px -18px rgb(0 0 0 / .35); }
+  .text h2 { font-size: 44px; }
+  .text p { font-size: 17px; }
+  .text dl { font-size: 15px; }
+  .text .credit { font-size: 12px; }
+  .coverText { padding: 64px 56px 0; }
+}
+@media (prefers-reduced-motion: reduce) { .pages { scroll-behavior: auto; } }
