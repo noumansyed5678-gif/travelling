@@ -1,18 +1,18 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export function Icon({ size, width = 2, color = "currentColor", children }: {
-  size: number; width?: number; color?: string; children: ReactNode;
+export function Icon({ size, width = 2, children }: {
+  size: number; width?: number; children: ReactNode;
 }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none"
-      stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round">
+      stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round">
       {children}
     </svg>
   );
 }
 
-export const BackArrow = () => <Icon size={20} color="#0E4A4F"><path d="M15 18l-6-6 6-6" /></Icon>;
+export const BackArrow = () => <Icon size={20}><path d="M15 18l-6-6 6-6" /></Icon>;
 
 /** The page and header shared by the account pages. */
 export function AccountShell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {

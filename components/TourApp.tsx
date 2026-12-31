@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, useTransition, useSyncExternalStore, type ReactNode } from "react";
 import { saveBooking } from "@/app/actions";
 import { CONFIG, DAYS, HIGHLIGHTS, PLACES, bookingTotal, isPhone, money, plural, todayInSaudi, upcomingWeekends, weekendLabel, whatsappLink, type PlaceKind } from "@/lib/tour";
+import ThemeButton from "./ThemeButton";
 import { BackArrow, Icon } from "./ui";
 
 // Three.js needs the browser, and loading it separately keeps the first paint quick.
@@ -110,6 +111,7 @@ export default function TourApp({ payOnline, payTest }: { payOnline: boolean; pa
             <Icon size={22}>{n.icon}</Icon>{n.label}
           </button>
         ))}
+        <ThemeButton className="theme-btn wide-only" />
         <Link className="nav-account wide-only" href="/account">Your account</Link>
       </nav>
 
@@ -123,16 +125,17 @@ export default function TourApp({ payOnline, payTest }: { payOnline: boolean; pa
           </svg>
           <DesertScene />
           <svg aria-hidden="true" width="100%" height="400" viewBox="0 0 390 400" preserveAspectRatio="none" overflow="visible">
-            <path d="M-4 372 C 120 360, 260 380, 394 366 L394 404 L-4 404 Z" fill="#F4E9D8" />
+            <path d="M-4 372 C 120 360, 260 380, 394 366 L394 404 L-4 404 Z" className="sand-edge" />
           </svg>
           <div className="hero-top">
             <div className="hero-actions">
+              <ThemeButton className="icon-btn narrow-only" />
               <Link className="icon-btn narrow-only" href="/account" aria-label="Your account">
-                <Icon size={20} color="#B4512A"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></Icon>
+                <Icon size={20}><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></Icon>
               </Link>
               <button className="icon-btn" onClick={() => setSaved(!saved)} aria-label="Save tour" aria-pressed={saved}>
-                <Icon size={20} color="#B4512A">
-                  <path fill={saved ? "#B4512A" : "none"} d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+                <Icon size={20}>
+                  <path fill={saved ? "currentColor" : "none"} d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
                 </Icon>
               </button>
             </div>
@@ -207,7 +210,7 @@ export default function TourApp({ payOnline, payTest }: { payOnline: boolean; pa
         <BackHeader title="Book your trip" onBack={() => go("home")} />
         {done ? (
           <div className="done">
-            <div className="check"><Icon size={40} width={2.4} color="#FBF3E6"><path d="M5 12l5 5 9-10" /></Icon></div>
+            <div className="check"><Icon size={40} width={2.4}><path d="M5 12l5 5 9-10" /></Icon></div>
             <h2 className="display">Booking received!</h2>
             <p>{summary} · {weekendText}. We’ll contact you on {phone.trim()}.</p>
             <button className="cta" onClick={() => go("plan")}>See your plan</button>
