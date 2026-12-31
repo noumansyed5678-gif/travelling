@@ -22,6 +22,16 @@ export default function PaymentResult() {
       </AccountShell>
     );
   }
+  if (result === "twice") {
+    return (
+      <AccountShell title="Paid twice">
+        <div className="done">
+          <p>Your trip was already paid, and we received a second payment. We’ll refund the extra one. Please don’t pay again.</p>
+          <Link className="cta" href="/">Back to home</Link>
+        </div>
+      </AccountShell>
+    );
+  }
   return (
     <AccountShell title={result === "failed" ? "Payment not completed" : "Checking your payment"}>
       <div className="done">

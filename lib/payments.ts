@@ -1,11 +1,16 @@
 import "server-only";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { serverRpc } from "./db";
 import { bookingTotal, todayInSaudi } from "./tour";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+const PAGE_MINUTES = 60; // how long a payment page stays open
+
+/** Off until every setting is there, including the one for payment reports, so no payment can go unnoticed. */
 export const paymentsOn = () =>
-  Boolean(process.env.MYFATOORAH_API_URL && process.env.MYFATOORAH_API_KEY && process.env.PAYMENT_DB_SECRET);
+  Boolean(process.env.MYFATOORAH_API_URL && process.env.MYFATOORAH_API_KEY
+    && process.env.MYFATOORAH_WEBHOOK_SECRET && process.env.PAYMENT_DB_SECRET);
 
 async function myfatoorah(path: string, body?: unknown) {
   const res = await fetch(new URL(path, process.env.MYFATOORAH_API_URL), {
@@ -23,7 +28,7 @@ async function myfatoorah(path: string, body?: unknown) {
   return json.Data;
 }
 
-/** Opens a MyFatoorah payment page for an unpaid booking and returns its address. */
+/** Returns the MyFatoorah payment page for an unpaid booking. Each booking has one open page at a time, so it isn't paid twice. */
 export async function startPayment(bookingId: string, siteOrigin: string): Promise<string> {
   if (!UUID.test(bookingId)) throw new Error("not a booking id");
   const [due] = await serverRpc("payment_due", { p_booking: bookingId });
@@ -33,19 +38,54 @@ export async function startPayment(bookingId: string, siteOrigin: string): Promi
   const amount = bookingTotal(due.adults, due.teens);
   if (!amount || amount !== Number(due.total_kwd)) throw new Error("the booking's total doesn't match the current prices");
 
+  const open = await serverRpc("payment_page", { p_booking: bookingId, p_url: null, p_expires_at: null });
+  if (open) return open;
+
+  const expires = new Date(Date.now() + PAGE_MINUTES * 60_000).toISOString();
   // MyFatoorah refuses "localhost" as a return address, but accepts 127.0.0.1.
   const origin = siteOrigin.replace("//localhost", "//127.0.0.1");
   const payment = await myfatoorah("/v3/payments", {
     // No PaymentMethod: the page then lists every method on the account, such as KNET and cards.
     Order: { Amount: amount, Currency: "KWD", ExternalIdentifier: bookingId },
+    PaymentExpiry: expires,
     IntegrationUrls: { Redirection: `${origin}/payment/callback` },
   });
   const url = new URL(payment.PaymentURL);
   if (url.protocol !== "https:" || !/(^|\.)myfatoorah\.com$/.test(url.hostname)) throw new Error("unexpected payment address");
-  return url.href;
+  // If another click got there first, this gives back that page and the new one is never shown.
+  const kept = await serverRpc("payment_page", { p_booking: bookingId, p_url: url.href, p_expires_at: expires });
+  if (!kept) throw new Error("the payment page wasn't saved");
+  return kept;
 }
 
-export type PaymentResult = "paid" | "failed" | "unknown";
+export type PaymentEvent = {
+  Event?: { Code?: number };
+  Data?: {
+    Invoice?: { Id?: string; Status?: string; ExternalIdentifier?: string };
+    Transaction?: { Status?: string; PaymentId?: string };
+  };
+} | null;
+
+/** Checks the signature on a payment report, using the secret key from the MyFatoorah portal. */
+export function isFromMyFatoorah(event: PaymentEvent, signature: string | null): event is NonNullable<PaymentEvent> {
+  const key = process.env.MYFATOORAH_WEBHOOK_SECRET;
+  if (!key || !signature || event?.Event?.Code !== 1) return false;
+  const { Invoice, Transaction } = event.Data ?? {};
+  // These fields, in this order: https://docs.myfatoorah.com/docs/webhook-v2-payment-status-data-model
+  const signed = [
+    `Invoice.Id=${Invoice?.Id ?? ""}`,
+    `Invoice.Status=${Invoice?.Status ?? ""}`,
+    `Transaction.Status=${Transaction?.Status ?? ""}`,
+    `Transaction.PaymentId=${Transaction?.PaymentId ?? ""}`,
+    `Invoice.ExternalIdentifier=${Invoice?.ExternalIdentifier ?? ""}`,
+  ].join(",");
+  const expected = createHmac("sha256", key).update(signed, "utf8").digest();
+  const given = Buffer.from(signature, "base64");
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
+/** `twice` means the booking was already paid, so this payment needs a refund. */
+export type PaymentResult = "paid" | "twice" | "failed" | "unknown";
 
 /** Asks MyFatoorah what really happened, and records the payment only if it says it was paid. */
 export async function confirmPayment(paymentId: string): Promise<{ result: PaymentResult; bookingId?: string }> {
@@ -64,6 +104,6 @@ export async function confirmPayment(paymentId: string): Promise<{ result: Payme
     p_payment_id: String(Invoice.Id),
     p_paid_kwd: Number(Amount.ValueInDisplayCurrency),
   });
-  if (!recorded) throw new Error(`invoice ${Invoice.Id} is a second payment, or its booking is gone. Check for a refund.`);
-  return { result: "paid", bookingId };
+  if (!recorded) console.error(`Invoice ${Invoice.Id} is a second payment for booking ${bookingId}. It needs a refund.`);
+  return { result: recorded ? "paid" : "twice", bookingId };
 }
