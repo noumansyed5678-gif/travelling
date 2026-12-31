@@ -85,7 +85,9 @@ export default function Account({ payOnline }: { payOnline: boolean }) {
             {(b.paid_kwd != null || payOnline) && (
               <div className="item-text"><b>{b.paid_kwd != null ? `Paid ${money(b.paid_kwd)}` : "Not paid"}</b></div>
             )}
-            {b.extra_paid_kwd != null && <div className="warn">Paid twice. Refund due: {money(b.extra_paid_kwd)}</div>}
+            {b.extra_paid_kwd != null && (
+              <div className="warn">{b.paid_kwd != null ? "Paid twice" : "Wrong amount paid"}. Refund due: {money(b.extra_paid_kwd)}</div>
+            )}
             {data.owner ? (
               <select aria-label={`Status for ${b.phone}, ${weekendLabel(b.weekend)}`} value={b.status}
                 onChange={(e) => setStatus(b.id, e.target.value as Status)}>

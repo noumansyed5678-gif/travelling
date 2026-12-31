@@ -32,6 +32,16 @@ export default function PaymentResult() {
       </AccountShell>
     );
   }
+  if (result === "wrong") {
+    return (
+      <AccountShell title="Payment needs checking">
+        <div className="done">
+          <p>We received a payment, but the amount doesn’t match the price of your trip, so the trip isn’t paid yet. Please contact us and we’ll put it right.</p>
+          <Link className="cta" href="/">Back to home</Link>
+        </div>
+      </AccountShell>
+    );
+  }
   return (
     <AccountShell title={result === "failed" ? "Payment not completed" : "Checking your payment"}>
       <div className="done">

@@ -87,8 +87,8 @@ export function isFromMyFatoorah(event: PaymentEvent, signature: string | null):
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
-/** `twice` means the booking was already paid, so this payment needs a refund. */
-export type PaymentResult = "paid" | "twice" | "failed" | "unknown";
+/** `twice` means the booking was already paid, and `wrong` that the amount isn't its price. Both need a refund. */
+export type PaymentResult = "paid" | "twice" | "wrong" | "failed" | "unknown";
 
 /** Asks MyFatoorah what really happened, and records the payment only if it says it was paid. */
 export async function confirmPayment(paymentId: string): Promise<{ result: PaymentResult; bookingId?: string }> {
@@ -107,6 +107,9 @@ export async function confirmPayment(paymentId: string): Promise<{ result: Payme
     p_payment_id: String(Invoice.Id),
     p_paid_kwd: Number(Amount.ValueInDisplayCurrency),
   });
-  if (!recorded) console.error(`Invoice ${Invoice.Id} is a second payment for booking ${bookingId}. It needs a refund.`);
-  return { result: recorded ? "paid" : "twice", bookingId };
+  if (recorded) return { result: "paid", bookingId };
+  // The database keeps the payment for a refund. If the booking is still unpaid, the amount was wrong.
+  const [due] = await serverRpc("payment_due", { p_booking: bookingId });
+  console.error(`Invoice ${Invoice.Id} ${due ? "isn't the right amount" : "is an extra payment"} for booking ${bookingId}. It needs a refund.`);
+  return { result: due ? "wrong" : "twice", bookingId };
 }

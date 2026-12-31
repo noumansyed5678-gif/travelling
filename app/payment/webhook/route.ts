@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   if (event.Data?.Transaction?.Status !== "SUCCESS" || !/^\d{8,40}$/.test(paymentId)) return new Response(null);
   try {
     const { result } = await confirmPayment(paymentId);
-    return new Response(null, { status: result === "paid" || result === "twice" ? 200 : 500 });
+    return new Response(null, { status: result === "failed" || result === "unknown" ? 500 : 200 });
   } catch (error) {
     console.error(`Payment ${paymentId} not recorded:`, error instanceof Error ? error.message : "unknown error");
     return new Response(null, { status: 500 });
