@@ -1,5 +1,6 @@
 /* ---------- Edit your magazine here ----------
  * To use your own photo: put it in public/magazine, then change `image` to its name.
+ * After changing any English text, change it in lib/arabic.ts too.
  * Wide photos look best (about 1600 x 1200). Describe the photo in `alt` for people who can't see it.
  */
 export type MagazinePage = {

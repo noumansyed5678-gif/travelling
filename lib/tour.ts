@@ -1,4 +1,8 @@
-/* ---------- Edit your tour details here ---------- */
+import { translate, type Lang } from "./translate";
+
+/* ---------- Edit your tour details here ----------
+ * After changing any English text, change it in lib/arabic.ts too, or it will show in English to Arabic visitors.
+ */
 export const CONFIG: {
   company: string;
   adultPrice: number | null;
@@ -64,10 +68,10 @@ export const DAYS: Day[] = [
   },
 ];
 
-export const money = (n: number | null) =>
-  n == null
-    ? "[PRICE] KWD"
-    : `${n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 3 })} KWD`;
+export const money = (n: number | null, lang: Lang = "en") => {
+  const amount = n == null ? "[PRICE]" : n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 3 });
+  return lang === "ar" ? `${amount}\u00a0د.ك` : `${amount} KWD`; // the Arabic one never splits across lines
+};
 
 /** Total in KWD, or null until both prices are set. */
 export const bookingTotal = (adults: number, teens: number) =>
@@ -75,17 +79,32 @@ export const bookingTotal = (adults: number, teens: number) =>
     ? null
     : adults * CONFIG.adultPrice + teens * CONFIG.teenPrice;
 
-export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** Arabic has its own form for one, for two, for 3 to 10, and for other numbers. */
+const pluralArabic = (n: number, [one, two, few, many]: string[]) =>
+  n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? `${n} ${few}` : `${n} ${many}`;
+
+/** For example "2 adults, 1 teen". */
+export const guestsLabel = (adults: number, teens: number, lang: Lang = "en") =>
+  lang === "ar"
+    ? [
+        pluralArabic(adults, ["بالغ واحد", "بالغان", "بالغين", "بالغًا"]),
+        ...(teens ? [pluralArabic(teens, ["مراهق واحد", "مراهقان", "مراهقين", "مراهقًا"])] : []),
+      ].join("، ")
+    : `${plural(adults, "adult")}, ${plural(teens, "teen")}`;
 
 const DAY = 86_400_000;
 
-const daysLabel = (friday: Date) => {
-  const month = friday.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
+const daysLabel = (friday: Date, lang: Lang) => {
+  const month = lang === "ar"
+    ? friday.toLocaleDateString("ar-u-ca-gregory-nu-latn", { month: "long", timeZone: "UTC" })
+    : friday.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
   return `${friday.getUTCDate()}–${friday.getUTCDate() + 1} ${month}`;
 };
 
 /** Turns a weekend's Friday, as YYYY-MM-DD, into "1–2 Jan 2027". */
-export const weekendLabel = (id: string) => `${daysLabel(new Date(id))} ${id.slice(0, 4)}`;
+export const weekendLabel = (id: string, lang: Lang = "en") => `${daysLabel(new Date(id), lang)} ${id.slice(0, 4)}`;
 
 /** Today's date in Saudi Arabia, as YYYY-MM-DD. */
 export const todayInSaudi = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" });
@@ -96,7 +115,7 @@ export type Weekend = { id: string; days: string; year: number };
  * The first and last Friday–Saturday of each month that start after `today`.
  * Both days must fall inside the month.
  */
-export function upcomingWeekends(today: string, count: number): Weekend[] {
+export function upcomingWeekends(today: string, count: number, lang: Lang = "en"): Weekend[] {
   const [year, month] = today.split("-").map(Number);
   const weekends: Weekend[] = [];
   for (let m = month - 1; weekends.length < count; m++) {
@@ -107,20 +126,20 @@ export function upcomingWeekends(today: string, count: number): Weekend[] {
     for (const friday of [firstFriday, lastFriday]) {
       const id = friday.toISOString().slice(0, 10);
       if (id <= today || weekends.length === count) continue;
-      weekends.push({ id, days: daysLabel(friday), year: friday.getUTCFullYear() });
+      weekends.push({ id, days: daysLabel(friday, lang), year: friday.getUTCFullYear() });
     }
   }
   return weekends;
 }
 
 /** A WhatsApp link that opens a chat with the booking already written out. */
-export function whatsappLink(number: string, booking: { weekend: string; guests: string; total: number | null }) {
+export function whatsappLink(number: string, booking: { weekend: string; guests: string; total: number | null }, lang: Lang = "en") {
   const lines = [
-    `Hello ${CONFIG.company}, I would like to book the Weekend Escape.`,
-    `Weekend: ${booking.weekend}`,
-    `Guests: ${booking.guests}`,
+    translate(lang, "Hello {company}, I would like to book the Weekend Escape.", { company: CONFIG.company }),
+    translate(lang, "Weekend: {weekend}", { weekend: booking.weekend }),
+    translate(lang, "Guests: {guests}", { guests: booking.guests }),
   ];
-  if (booking.total != null) lines.push(`Total: ${money(booking.total)}`);
+  if (booking.total != null) lines.push(translate(lang, "Total: {total}", { total: money(booking.total, lang) }));
   return `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 

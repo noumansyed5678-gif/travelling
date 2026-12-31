@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase, watchSession } from "@/lib/auth";
-import { money, plural, weekendLabel } from "@/lib/tour";
+import { useLanguage } from "@/lib/language";
+import { guestsLabel, money, weekendLabel } from "@/lib/tour";
 import PayButton from "./PayButton";
 import { AccountShell } from "./ui";
 
@@ -29,6 +30,7 @@ async function load(userId: string): Promise<Data> {
 }
 
 export default function Account({ payOnline }: { payOnline: boolean }) {
+  const { lang, t } = useLanguage();
   const router = useRouter();
   const [user, setUser] = useState<{ id: string; email?: string }>();
   const [loaded, setData] = useState<Data>();
@@ -67,42 +69,42 @@ export default function Account({ payOnline }: { payOnline: boolean }) {
   }
 
   return (
-    <AccountShell title={data?.owner ? "All bookings" : "Your bookings"} subtitle={user?.email}>
+    <AccountShell title={t(data?.owner ? "All bookings" : "Your bookings")} subtitle={user?.email}>
       <div className="list card-list">
-        {error && <div className="warn" role="alert">{error}</div>}
-        {!data && !error && <p className="empty">Loading…</p>}
+        {error && <div className="warn" role="alert">{t(error)}</div>}
+        {!data && !error && <p className="empty">{t("Loading…")}</p>}
         {data?.bookings.length === 0 && (
-          <p className="empty">No bookings yet. <Link href="/">Plan your weekend</Link>.</p>
+          <p className="empty">{t("No bookings yet.")} <Link href="/">{t("Plan your weekend")}</Link>.</p>
         )}
         {data?.bookings.map((b) => (
           <article className="hl booking" key={b.id}>
-            <div className="item-title">{weekendLabel(b.weekend)}</div>
+            <div className="item-title">{weekendLabel(b.weekend, lang)}</div>
             <div className="item-text">
-              {plural(b.adults, "adult")}, {plural(b.teens, "teen")}
-              {b.total_kwd != null && ` · ${money(b.total_kwd)}`}
+              {guestsLabel(b.adults, b.teens, lang)}
+              {b.total_kwd != null && ` · ${money(b.total_kwd, lang)}`}
             </div>
-            <div className="item-text"><a href={`tel:${b.phone}`}>{b.phone}</a></div>
+            <div className="item-text"><a href={`tel:${b.phone}`} dir="ltr">{b.phone}</a></div>
             {(b.paid_kwd != null || payOnline) && (
-              <div className="item-text"><b>{b.paid_kwd != null ? `Paid ${money(b.paid_kwd)}` : "Not paid"}</b></div>
+              <div className="item-text"><b>{b.paid_kwd != null ? t("Paid {amount}", { amount: money(b.paid_kwd, lang) }) : t("Not paid")}</b></div>
             )}
             {b.extra_paid_kwd != null && (
-              <div className="warn">{b.paid_kwd != null ? "Paid twice" : "Wrong amount paid"}. Refund due: {money(b.extra_paid_kwd)}</div>
+              <div className="warn">{t(b.paid_kwd != null ? "Paid twice. Refund due: {amount}" : "Wrong amount paid. Refund due: {amount}", { amount: money(b.extra_paid_kwd, lang) })}</div>
             )}
             {data.owner ? (
-              <select aria-label={`Status for ${b.phone}, ${weekendLabel(b.weekend)}`} value={b.status}
+              <select aria-label={t("Status for {booking}", { booking: `${b.phone}, ${weekendLabel(b.weekend, lang)}` })} value={b.status}
                 onChange={(e) => setStatus(b.id, e.target.value as Status)}>
-                {Object.entries(STATUS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                {Object.entries(STATUS).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
               </select>
             ) : (
-              <span className={`tag status-${b.status}`}>{STATUS[b.status]}</span>
+              <span className={`tag status-${b.status}`}>{t(STATUS[b.status])}</span>
             )}
             {payOnline && !data.owner && b.paid_kwd == null && b.total_kwd != null && b.status !== "cancelled" && (
-              <PayButton bookingId={b.id} label="Pay now" />
+              <PayButton bookingId={b.id} label={t("Pay now")} />
             )}
           </article>
         ))}
         {user && (
-          <button className="link-btn" onClick={() => supabase().auth.signOut({ scope: "local" })}>Log out</button>
+          <button className="link-btn" onClick={() => supabase().auth.signOut({ scope: "local" })}>{t("Log out")}</button>
         )}
       </div>
     </AccountShell>

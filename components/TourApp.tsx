@@ -4,7 +4,9 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState, useTransition, useSyncExternalStore, type ReactNode } from "react";
 import { saveBooking } from "@/app/actions";
-import { CONFIG, DAYS, HIGHLIGHTS, PLACES, bookingTotal, isPhone, money, plural, todayInSaudi, upcomingWeekends, weekendLabel, whatsappLink, type PlaceKind } from "@/lib/tour";
+import { useLanguage } from "@/lib/language";
+import { CONFIG, DAYS, HIGHLIGHTS, PLACES, bookingTotal, guestsLabel, isPhone, money, todayInSaudi, upcomingWeekends, weekendLabel, whatsappLink, type PlaceKind } from "@/lib/tour";
+import LanguageButton from "./LanguageButton";
 import Magazine from "./Magazine";
 import ThemeButton from "./ThemeButton";
 import { BackArrow, Icon } from "./ui";
@@ -24,10 +26,11 @@ const PLACE_ICONS: Record<PlaceKind, ReactNode> = {
 };
 
 function BackHeader({ title, onBack, children }: { title: string; onBack: () => void; children?: ReactNode }) {
+  const { t } = useLanguage();
   return (
     <div className="header">
       <div className="header-row">
-        <button className="icon-btn" onClick={onBack} aria-label="Back to home">
+        <button className="icon-btn" onClick={onBack} aria-label={t("Back to home")}>
           <BackArrow />
         </button>
         <h1 className="display">{title}</h1>
@@ -40,20 +43,22 @@ function BackHeader({ title, onBack, children }: { title: string; onBack: () => 
 function Counter({ name, detail, value, onChange }: {
   name: "Adult" | "Teen"; detail: string; value: number; onChange: (n: number) => void;
 }) {
+  const { t } = useLanguage();
   const set = (n: number) => onChange(Math.max(0, Math.min(CONFIG.maxPerType, n)));
   return (
     <div className="counter">
-      <div><div className="label">{name}s</div><small>{detail}</small></div>
+      <div><div className="label">{t(`${name}s`)}</div><small>{detail}</small></div>
       <div className="stepper">
-        <button className="step" onClick={() => set(value - 1)} aria-label={`Remove ${name.toLowerCase()}`}>−</button>
+        <button className="step" onClick={() => set(value - 1)} aria-label={t(`Remove ${name.toLowerCase()}`)}>−</button>
         <div className="count" aria-live="polite">{value}</div>
-        <button className="step plus" onClick={() => set(value + 1)} aria-label={`Add ${name.toLowerCase()}`}>+</button>
+        <button className="step plus" onClick={() => set(value + 1)} aria-label={t(`Add ${name.toLowerCase()}`)}>+</button>
       </div>
     </div>
   );
 }
 
 export default function TourApp({ payOnline, payTest }: { payOnline: boolean; payTest: boolean }) {
+  const { lang, t } = useLanguage();
   const [screen, setScreen] = useState<Screen>("home");
   const [saved, setSaved] = useState(false);
   const [day, setDay] = useState(0);
@@ -68,13 +73,13 @@ export default function TourApp({ payOnline, payTest }: { payOnline: boolean; pa
 
   // The page is built ahead of time, so the real date is only read in the browser.
   const today = useSyncExternalStore(noSubscribe, todayInSaudi, () => "");
-  const weekends = today ? upcomingWeekends(today, CONFIG.weekendsShown) : [];
+  const weekends = today ? upcomingWeekends(today, CONFIG.weekendsShown, lang) : [];
   const weekend = weekends.find((w) => w.id === weekendId) ?? weekends[0];
-  const weekendText = weekend ? weekendLabel(weekend.id) : "";
+  const weekendText = weekend ? weekendLabel(weekend.id, lang) : "";
 
   const { adultPrice, teenPrice } = CONFIG;
   const total = bookingTotal(adults, teens);
-  const summary = `${plural(adults, "adult")}, ${plural(teens, "teen")}`;
+  const summary = guestsLabel(adults, teens, lang);
   const canBook = adults > 0 && !!weekend;
   const confirm = () => {
     if (!isPhone(phone)) return setPhoneError(true);
@@ -105,18 +110,19 @@ export default function TourApp({ payOnline, payTest }: { payOnline: boolean; pa
 
   return (
     <div className="app">
-      <nav aria-label="Main">
+      <nav aria-label={t("Main")}>
         <span className="brand display wide-only">{CONFIG.company}</span>
         {nav.map((n) => (
           <button key={n.id} onClick={() => go(n.id)} aria-current={screen === n.id ? "page" : undefined}>
-            <Icon size={22}>{n.icon}</Icon>{n.label}
+            <Icon size={22}>{n.icon}</Icon>{t(n.label)}
           </button>
         ))}
+        <LanguageButton className="wide-only" />
         <ThemeButton className="theme-btn wide-only" />
-        <Link className="nav-account wide-only" href="/account">Your account</Link>
+        <Link className="nav-account wide-only" href="/account">{t("Your account")}</Link>
       </nav>
 
-      <section className={cls("home")} aria-label="Home">
+      <section className={cls("home")} aria-label={t("Home")}>
         <div className="hero">
           <svg aria-hidden="true" width="100%" height="400" viewBox="0 0 390 400" preserveAspectRatio="xMidYMid slice">
             <circle cx="290" cy="150" r="56" fill="#F2B45A" />
@@ -131,11 +137,12 @@ export default function TourApp({ payOnline, payTest }: { payOnline: boolean; pa
           <div className="hero-top">
             <Magazine onBook={() => go("book")} />
             <div className="hero-actions">
+              <LanguageButton className="icon-btn narrow-only" short />
               <ThemeButton className="icon-btn narrow-only" />
-              <Link className="icon-btn narrow-only" href="/account" aria-label="Your account">
+              <Link className="icon-btn narrow-only" href="/account" aria-label={t("Your account")}>
                 <Icon size={20}><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></Icon>
               </Link>
-              <button className="icon-btn" onClick={() => setSaved(!saved)} aria-label="Save tour" aria-pressed={saved}>
+              <button className="icon-btn" onClick={() => setSaved(!saved)} aria-label={t("Save tour")} aria-pressed={saved}>
                 <Icon size={20}>
                   <path fill={saved ? "currentColor" : "none"} d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
                 </Icon>
@@ -143,36 +150,36 @@ export default function TourApp({ payOnline, payTest }: { payOnline: boolean; pa
             </div>
           </div>
           <div className="hero-title">
-            <div className="eyebrow">Saudi Arabia · Fri – Sat</div>
-            <h1 className="display">EXPLORE X<br />Weekend<br />Escape</h1>
+            <div className="eyebrow">{t("Saudi Arabia · Fri – Sat")}</div>
+            <h1 className="display">EXPLORE X<br />{t("Weekend")}<br />{t("Escape")}</h1>
           </div>
         </div>
         <div className="content">
           <div className="chips">
-            <span className="chip dark">Adults &amp; Teens 13–17</span>
-            <span className="chip">2 days · 1 night</span>
+            <span className="chip dark">{t("Adults & Teens 13–17")}</span>
+            <span className="chip">{t("2 days · 1 night")}</span>
           </div>
           <div>
-            <div className="section-title display">Highlights</div>
+            <div className="section-title display">{t("Highlights")}</div>
             <div className="grid2">
-              {HIGHLIGHTS.map((h) => <div className="hl" key={h.title}><b>{h.title}</b><span>{h.sub}</span></div>)}
+              {HIGHLIGHTS.map((h) => <div className="hl" key={h.title}><b>{t(h.title)}</b><span>{t(h.sub)}</span></div>)}
             </div>
           </div>
         </div>
         <div className="bar">
-          <div><div className="price-label">From</div><div className="price display">{money(teenPrice ?? adultPrice)}</div></div>
-          <button className="cta" onClick={() => go("book")}>Book now</button>
+          <div><div className="price-label">{t("From")}</div><div className="price display">{money(teenPrice ?? adultPrice, lang)}</div></div>
+          <button className="cta" onClick={() => go("book")}>{t("Book now")}</button>
         </div>
       </section>
 
-      <section className={cls("plan")} aria-label="Plan">
-        <BackHeader title="Your plan" onBack={() => go("home")}>
-          <div className="tabs" role="tablist" aria-label="Day">
+      <section className={cls("plan")} aria-label={t("Plan")}>
+        <BackHeader title={t("Your plan")} onBack={() => go("home")}>
+          <div className="tabs" role="tablist" aria-label={t("Day")}>
             {DAYS.map((d, i) => (
-              <button className="tab" role="tab" key={d.tab} aria-selected={i === day} onClick={() => setDay(i)}>{d.tab}</button>
+              <button className="tab" role="tab" key={d.tab} aria-selected={i === day} onClick={() => setDay(i)}>{t(d.tab)}</button>
             ))}
           </div>
-          <div className="subtitle">{DAYS[day].subtitle}</div>
+          <div className="subtitle">{t(DAYS[day].subtitle)}</div>
         </BackHeader>
         <div className="list plan-list">
           <div className="day-items">
@@ -180,49 +187,49 @@ export default function TourApp({ payOnline, payTest }: { payOnline: boolean; pa
               <div className="item" key={i.time}>
                 <div className="time">{i.time}</div>
                 <div>
-                  <div className="item-title">{i.title}{i.teen && <span className="tag">TEEN PICK</span>}</div>
-                  <div className="item-text">{i.text}</div>
+                  <div className="item-title">{t(i.title)}{i.teen && <span className="tag">{t("TEEN PICK")}</span>}</div>
+                  <div className="item-text">{t(i.text)}</div>
                 </div>
               </div>
             ))}
           </div>
-          <div className="note">Teens 13–17 travel with a parent or guardian. Bring closed shoes, a hat and a warm layer for the night.</div>
+          <div className="note">{t("Teens 13–17 travel with a parent or guardian. Bring closed shoes, a hat and a warm layer for the night.")}</div>
         </div>
       </section>
 
-      <section className={cls("places")} aria-label="Places">
-        <BackHeader title="Family places" onBack={() => go("home")}>
-          <div className="subtitle">The best family days out in Saudi Arabia</div>
+      <section className={cls("places")} aria-label={t("Places")}>
+        <BackHeader title={t("Family places")} onBack={() => go("home")}>
+          <div className="subtitle">{t("The best family days out in Saudi Arabia")}</div>
         </BackHeader>
         <div className="list card-list">
           {PLACES.map((p) => (
             <div className="item" key={p.name}>
               <div className="place-icon"><Icon size={24}>{PLACE_ICONS[p.kind]}</Icon></div>
               <div>
-                <div className="item-title">{p.name}<span className="tag country">{p.city}</span></div>
-                <div className="item-text">{p.text}</div>
+                <div className="item-title">{t(p.name)}<span className="tag country">{t(p.city)}</span></div>
+                <div className="item-text">{t(p.text)}</div>
               </div>
             </div>
           ))}
-          <div className="note">These places are not part of our weekend tour. Check travel advice, opening times and tickets before you go.</div>
+          <div className="note">{t("These places are not part of our weekend tour. Check travel advice, opening times and tickets before you go.")}</div>
         </div>
       </section>
 
-      <section className={cls("book")} aria-label="Book">
-        <BackHeader title="Book your trip" onBack={() => go("home")} />
+      <section className={cls("book")} aria-label={t("Book")}>
+        <BackHeader title={t("Book your trip")} onBack={() => go("home")} />
         {done ? (
           <div className="done">
             <div className="check"><Icon size={40} width={2.4}><path d="M5 12l5 5 9-10" /></Icon></div>
-            <h2 className="display">Booking received!</h2>
-            <p>{summary} · {weekendText}. We’ll contact you on {phone.trim()}.</p>
-            <button className="cta" onClick={() => go("plan")}>See your plan</button>
-            <button className="link-btn" onClick={() => setDone(false)}>Make another booking</button>
+            <h2 className="display">{t("Booking received!")}</h2>
+            <p>{summary} · {weekendText}. {t("We’ll contact you on")} <bdi dir="ltr">{phone.trim()}</bdi>.</p>
+            <button className="cta" onClick={() => go("plan")}>{t("See your plan")}</button>
+            <button className="link-btn" onClick={() => setDone(false)}>{t("Make another booking")}</button>
           </div>
         ) : (
           <div className="form book-form">
             <div className="form-part">
               <div>
-                <div className="label">Choose a weekend</div>
+                <div className="label">{t("Choose a weekend")}</div>
                 <div className="grid3">
                   {weekends.map((w) => (
                     <button className="date" key={w.id} aria-pressed={w === weekend} onClick={() => setWeekendId(w.id)}>{w.days}<small>{w.year}</small></button>
@@ -230,36 +237,36 @@ export default function TourApp({ payOnline, payTest }: { payOnline: boolean; pa
                 </div>
               </div>
               <div className="counter-card">
-                <Counter name="Adult" detail={`18+ · ${money(adultPrice)}`} value={adults} onChange={setAdults} />
-                <Counter name="Teen" detail={`13–17 · ${money(teenPrice)}`} value={teens} onChange={setTeens} />
+                <Counter name="Adult" detail={`18+ · ${money(adultPrice, lang)}`} value={adults} onChange={setAdults} />
+                <Counter name="Teen" detail={`13–17 · ${money(teenPrice, lang)}`} value={teens} onChange={setTeens} />
               </div>
-              {teens > 0 && adults === 0 && <div className="warn">Teens need at least one adult on the booking.</div>}
+              {teens > 0 && adults === 0 && <div className="warn">{t("Teens need at least one adult on the booking.")}</div>}
             </div>
             <div className="form-part">
               <div>
-                <label className="label" htmlFor="phone">Mobile number</label>
+                <label className="label" htmlFor="phone">{t("Mobile number")}</label>
                 <input id="phone" type="tel" placeholder="+966 5X XXX XXXX" autoComplete="tel" value={phone}
                   aria-invalid={phoneError} aria-describedby={phoneError ? "phone-error" : undefined}
                   onChange={(e) => { setPhone(e.target.value); setPhoneError(false); }} />
-                {phoneError && <div className="warn" id="phone-error" role="alert">Enter a valid mobile number with its country code.</div>}
+                {phoneError && <div className="warn" id="phone-error" role="alert">{t("Enter a valid mobile number with its country code.")}</div>}
               </div>
               {failed && (
                 <div className="warn" role="alert">
-                  {failed === "limited"
+                  {t(failed === "limited"
                     ? "Too many bookings were made with this number or connection. Please try again later"
-                    : "Your booking wasn’t saved. Please try again"}{CONFIG.whatsapp && " or book on WhatsApp"}.
+                    : "Your booking wasn’t saved. Please try again")}{CONFIG.whatsapp && t(" or book on WhatsApp")}.
                 </div>
               )}
-              {payTest && <div className="warn">Test payments only: no real money is taken. Please don’t use a real card.</div>}
+              {payTest && <div className="warn">{t("Test payments only: no real money is taken. Please don’t use a real card.")}</div>}
               <div className="total">
-                <div><div className="summary">{summary}</div><div className="display">Total {money(total)}</div></div>
-                <button className="cta" disabled={!canBook || saving} onClick={confirm}>{saving ? "Saving…" : payOnline ? "Pay now" : "Confirm"}</button>
+                <div><div className="summary">{summary}</div><div className="display">{t("Total")} {money(total, lang)}</div></div>
+                <button className="cta" disabled={!canBook || saving} onClick={confirm}>{t(saving ? "Saving…" : payOnline ? "Pay now" : "Confirm")}</button>
               </div>
               {CONFIG.whatsapp && canBook ? (
                 <a className="whatsapp" target="_blank" rel="noopener noreferrer"
-                  href={whatsappLink(CONFIG.whatsapp, { weekend: weekendText, guests: summary, total })}>Book on WhatsApp</a>
+                  href={whatsappLink(CONFIG.whatsapp, { weekend: weekendText, guests: summary, total }, lang)}>{t("Book on WhatsApp")}</a>
               ) : (
-                <button className="whatsapp" disabled>Book on WhatsApp{!CONFIG.whatsapp && " [NUMBER]"}</button>
+                <button className="whatsapp" disabled>{t("Book on WhatsApp")}{!CONFIG.whatsapp && " [NUMBER]"}</button>
               )}
             </div>
           </div>

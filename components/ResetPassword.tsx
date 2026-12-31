@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase, watchSession } from "@/lib/auth";
+import { useLanguage } from "@/lib/language";
 import { AccountShell } from "./ui";
 
 /** Opened from the link in the reset email, which signs the person in. */
 export default function ResetPassword() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [signedIn, setSignedIn] = useState<boolean>();
   const [password, setPassword] = useState("");
@@ -29,20 +31,20 @@ export default function ResetPassword() {
   }
 
   return (
-    <AccountShell title="New password">
-      {signedIn === undefined ? <p className="empty">Loading…</p> : signedIn ? (
+    <AccountShell title={t("New password")}>
+      {signedIn === undefined ? <p className="empty">{t("Loading…")}</p> : signedIn ? (
         <form className="form" onSubmit={submit}>
           <div>
-            <label className="label" htmlFor="password">New password</label>
+            <label className="label" htmlFor="password">{t("New password")}</label>
             <input id="password" type="password" required minLength={8} autoComplete="new-password"
               value={password} onChange={(e) => setPassword(e.target.value)} />
-            <small className="hint">At least 8 characters</small>
+            <small className="hint">{t("At least 8 characters")}</small>
           </div>
-          {error && <div className="warn" role="alert">{error}</div>}
-          <button className="cta" type="submit" disabled={busy}>{busy ? "Saving…" : "Save password"}</button>
+          {error && <div className="warn" role="alert">{t(error)}</div>}
+          <button className="cta" type="submit" disabled={busy}>{t(busy ? "Saving…" : "Save password")}</button>
         </form>
       ) : (
-        <p className="empty">This link has expired. <Link href="/login">Ask for a new one</Link>.</p>
+        <p className="empty">{t("This link has expired.")} <Link href="/login">{t("Ask for a new one")}</Link>.</p>
       )}
     </AccountShell>
   );

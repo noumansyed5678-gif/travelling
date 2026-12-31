@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase, watchSession } from "@/lib/auth";
+import { useLanguage } from "@/lib/language";
 import { AccountShell } from "./ui";
 
 type Mode = "login" | "signup" | "forgot";
@@ -22,13 +23,14 @@ const ERRORS: Record<string, string> = {
 };
 
 export default function LoginForm() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [sent, setSent] = useState("");
+  const [sent, setSent] = useState(""); // the address a link was sent to
 
   // Anyone already signed in, or who has just signed in, goes to their bookings.
   useEffect(() => watchSession((session) => {
@@ -61,7 +63,7 @@ export default function LoginForm() {
       else if (mode !== "login") {
         setPassword("");
         // Same words whether or not the address has an account, so nobody can test for one.
-        setSent(`Check ${email} for a link to continue.`);
+        setSent(email);
       }
     } catch {
       setError("Something went wrong. Please try again.");
@@ -71,32 +73,32 @@ export default function LoginForm() {
 
   const copy = COPY[mode];
   return (
-    <AccountShell title={copy.title} subtitle={copy.subtitle}>
+    <AccountShell title={t(copy.title)} subtitle={t(copy.subtitle)}>
       <form className="form" onSubmit={submit}>
         <div>
-          <label className="label" htmlFor="email">Email</label>
+          <label className="label" htmlFor="email">{t("Email")}</label>
           <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         {mode !== "forgot" && (
           <div>
-            <label className="label" htmlFor="password">Password</label>
+            <label className="label" htmlFor="password">{t("Password")}</label>
             <input id="password" type="password" required minLength={mode === "signup" ? 8 : undefined}
               autoComplete={mode === "signup" ? "new-password" : "current-password"}
               value={password} onChange={(e) => setPassword(e.target.value)} />
-            {mode === "signup" && <small className="hint">At least 8 characters</small>}
+            {mode === "signup" && <small className="hint">{t("At least 8 characters")}</small>}
           </div>
         )}
-        {error && <div className="warn" role="alert">{error}</div>}
-        {sent && <div className="note" role="status">{sent}</div>}
-        <button className="cta" type="submit" disabled={busy}>{busy ? "Please wait…" : copy.button}</button>
+        {error && <div className="warn" role="alert">{t(error)}</div>}
+        {sent && <div className="note" role="status">{t("Check {email} for a link to continue.", { email: sent })}</div>}
+        <button className="cta" type="submit" disabled={busy}>{t(busy ? "Please wait…" : copy.button)}</button>
         <div className="links">
           {mode === "login" ? (
             <>
-              <button type="button" className="link-btn" onClick={() => switchTo("signup")}>Create an account</button>
-              <button type="button" className="link-btn" onClick={() => switchTo("forgot")}>Forgot password?</button>
+              <button type="button" className="link-btn" onClick={() => switchTo("signup")}>{t("Create an account")}</button>
+              <button type="button" className="link-btn" onClick={() => switchTo("forgot")}>{t("Forgot password?")}</button>
             </>
           ) : (
-            <button type="button" className="link-btn" onClick={() => switchTo("login")}>Back to log in</button>
+            <button type="button" className="link-btn" onClick={() => switchTo("login")}>{t("Back to log in")}</button>
           )}
         </div>
       </form>
